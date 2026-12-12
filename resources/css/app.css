@@ -236,18 +236,11 @@
 }
 
 /* =====================================================================
- * STOCKFLOW MARKETING LANDING PAGE
- * Signature vertical light beam, dot-grid flare, glowing pills, reveal
+ * STOCKFLOW DARK-ONLY LANDING & AUTH STYLES
  * ===================================================================== */
 
 .sf-landing {
-    background-color: #faf9fb;
-    color: #0f172a;
-    transition: background-color 240ms ease, color 240ms ease;
-}
-
-.dark .sf-landing {
-    background-color: #050506;
+    background-color: #000000;
     color: #f8fafc;
 }
 
@@ -265,216 +258,31 @@
     box-shadow: 0 0 36px rgba(152, 50, 117, 0.60), 0 12px 28px rgba(129, 29, 94, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
-/* Quiet secondary pill */
+/* Quiet secondary dark pill */
 .sf-btn-quiet {
-    background: rgba(15, 23, 42, 0.05);
-    border: 1px solid rgba(15, 23, 42, 0.12);
-    color: #0f172a;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f1f5f9;
     transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
 .sf-btn-quiet:hover {
-    background: rgba(15, 23, 42, 0.09);
-    border-color: rgba(15, 23, 42, 0.20);
-}
-
-.dark .sf-btn-quiet {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #f1f5f9;
-}
-
-.dark .sf-btn-quiet:hover {
     background: rgba(255, 255, 255, 0.11);
-    border-color: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.24);
 }
 
-/* Signature Hero Vertical Light Beam */
-.sf-beam-stage {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 0;
-}
-
-/* Secondary subtle orbs away from headline (#fd2f24, #ff6f01, #fed800) */
-.sf-landing-orb-red {
-    position: absolute;
-    width: 460px;
-    height: 460px;
-    bottom: -180px;
-    left: -140px;
-    border-radius: 9999px;
-    background: radial-gradient(circle, rgba(253, 47, 36, 0.14) 0%, transparent 70%);
-    filter: blur(110px);
-    opacity: 0.45;
-}
-
-.dark .sf-landing-orb-red {
-    opacity: 0.85;
-}
-
-.sf-landing-orb-orange {
-    position: absolute;
-    width: 420px;
-    height: 420px;
-    top: 30%;
-    right: -140px;
-    border-radius: 9999px;
-    background: radial-gradient(circle, rgba(255, 111, 1, 0.14) 0%, transparent 70%);
-    filter: blur(115px);
-    opacity: 0.35;
-}
-
-.dark .sf-landing-orb-orange {
-    opacity: 0.78;
-}
-
-.sf-landing-orb-gold {
-    position: absolute;
-    width: 240px;
-    height: 240px;
-    top: 14%;
-    right: 6%;
-    border-radius: 9999px;
-    background: radial-gradient(circle, rgba(254, 216, 0, 0.10) 0%, transparent 70%);
-    filter: blur(80px);
-    opacity: 0.25;
-}
-
-.dark .sf-landing-orb-gold {
-    opacity: 0.65;
-}
-
-/* Dot-grid texture inside the beam glow */
-.sf-beam-dots {
-    position: absolute;
-    top: 0;
-    right: 12%;
-    width: min(680px, 95vw);
-    height: 820px;
-    transform: translateX(25%);
-    background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1.15px);
-    background-size: 7px 7px;
-    -webkit-mask-image: radial-gradient(ellipse 46% 62% at 50% 18%, #000 0%, rgba(0,0,0,0.45) 45%, transparent 78%);
-    mask-image: radial-gradient(ellipse 46% 62% at 50% 18%, #000 0%, rgba(0,0,0,0.45) 45%, transparent 78%);
-    opacity: 0.14;
-}
-
-.dark .sf-beam-dots {
-    opacity: 0.72;
-}
-
-/* Outer wide plum flare */
-.sf-beam-flare {
-    position: absolute;
-    top: -120px;
-    right: 12%;
-    width: min(760px, 110vw);
-    height: 760px;
-    transform: translateX(27%);
-    background:
-        radial-gradient(ellipse 52% 28% at 50% 14%, rgba(255, 255, 255, 0.30) 0%, rgba(152, 50, 117, 0.32) 38%, rgba(129, 29, 94, 0.18) 62%, transparent 78%),
-        radial-gradient(ellipse 14% 72% at 50% 42%, rgba(152, 50, 117, 0.42) 0%, rgba(129, 29, 94, 0.20) 48%, transparent 80%);
-    filter: blur(46px);
-    opacity: 0.35;
-}
-
-.dark .sf-beam-flare {
-    opacity: 1;
-}
-
-/* Funnel white-to-pink-to-plum core narrowing downward */
-.sf-beam-funnel {
-    position: absolute;
-    top: 0;
-    right: 12%;
-    width: 340px;
-    height: 100%;
-    transform: translateX(10%);
-    background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(129, 29, 94, 0.22) 28%,
-        rgba(152, 50, 117, 0.65) 43%,
-        rgba(255, 232, 245, 0.96) 49%,
-        #ffffff 50%,
-        rgba(255, 232, 245, 0.96) 51%,
-        rgba(152, 50, 117, 0.65) 57%,
-        rgba(129, 29, 94, 0.22) 72%,
-        transparent 100%
-    );
-    clip-path: polygon(10% 0%, 90% 0%, 56% 36%, 53% 100%, 47% 100%, 44% 36%);
-    filter: blur(8px);
-    opacity: 0.28;
-    animation: sf-beam-pulse 7s ease-in-out infinite;
-}
-
-.dark .sf-beam-funnel {
-    opacity: 0.92;
-}
-
-/* Crisp center razor core */
-.sf-beam-core {
-    position: absolute;
-    top: 0;
-    right: 12%;
-    width: 190px;
-    height: 100%;
-    transform: translateX(-28%);
-    background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(152, 50, 117, 0.35) 38%,
-        rgba(255, 255, 255, 0.92) 49%,
-        #ffffff 50%,
-        rgba(255, 255, 255, 0.92) 51%,
-        rgba(152, 50, 117, 0.35) 62%,
-        transparent 100%
-    );
-    clip-path: polygon(22% 0%, 78% 0%, 53% 32%, 51.5% 100%, 48.5% 100%, 47% 32%);
-    opacity: 0.20;
-}
-
-.dark .sf-beam-core {
-    opacity: 0.95;
-}
-
-@media (max-width: 1023px) {
-    .sf-beam-dots,
-    .sf-beam-flare,
-    .sf-beam-funnel,
-    .sf-beam-core {
-        right: 50%;
-        transform: translateX(50%);
-    }
-
-    .dark .sf-beam-funnel,
-    .dark .sf-beam-core,
-    .dark .sf-beam-dots {
-        opacity: 0.42;
-    }
-}
-
-@keyframes sf-beam-pulse {
-    0%, 100% { filter: blur(8px) brightness(1); }
-    50% { filter: blur(10px) brightness(1.08); }
+/* Bottom fade only so sock_bg.png dissolves into #000000 with zero hard edge */
+.sf-hero-bg-fade {
+    background: linear-gradient(180deg, transparent 58%, rgba(0, 0, 0, 0.65) 82%, #000000 100%);
 }
 
 /* Dashboard Preview Glowing Top Frame */
 .sf-preview-frame {
     position: relative;
     border-radius: 20px;
-    border: 1px solid rgba(15, 23, 42, 0.10);
-    background: #ffffff;
-    box-shadow: 0 24px 80px rgba(15, 23, 42, 0.10);
-}
-
-.dark .sf-preview-frame {
     border: 1px solid rgba(255, 255, 255, 0.10);
-    background: #0d0d12;
-    box-shadow: 0 -8px 48px rgba(152, 50, 117, 0.20), 0 32px 90px rgba(0, 0, 0, 0.78);
+    background: rgba(11, 11, 16, 0.94);
+    box-shadow: 0 -8px 48px rgba(152, 50, 117, 0.22), 0 32px 90px rgba(0, 0, 0, 0.85);
 }
 
 .sf-preview-frame::before {
@@ -490,32 +298,22 @@
 
 /* Landing Surface Card */
 .sf-land-card {
-    background: rgba(255, 255, 255, 0.82);
-    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: rgba(14, 14, 19, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 20px;
-    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
     transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 
 .sf-land-card:hover {
-    border-color: rgba(152, 50, 117, 0.28);
-}
-
-.dark .sf-land-card {
-    background: rgba(17, 17, 23, 0.76);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
-}
-
-.dark .sf-land-card:hover {
     border-color: rgba(152, 50, 117, 0.42);
 }
 
 /* Floating Slogan Card */
 .sf-slogan-card {
-    background: rgba(255, 255, 255, 0.90);
-    border: 1px solid rgba(152, 50, 117, 0.25);
-    box-shadow: 0 14px 40px rgba(152, 50, 117, 0.14);
+    background: rgba(14, 12, 20, 0.78);
+    border: 1px solid rgba(152, 50, 117, 0.36);
+    box-shadow: 0 0 36px rgba(152, 50, 117, 0.22), 0 16px 40px rgba(0, 0, 0, 0.60);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
@@ -523,19 +321,8 @@
 
 .sf-slogan-card:hover {
     transform: translateY(-3px);
-    border-color: rgba(152, 50, 117, 0.55);
-    box-shadow: 0 18px 46px rgba(152, 50, 117, 0.28);
-}
-
-.dark .sf-slogan-card {
-    background: rgba(18, 16, 24, 0.80);
-    border: 1px solid rgba(152, 50, 117, 0.35);
-    box-shadow: 0 0 36px rgba(152, 50, 117, 0.22), 0 16px 40px rgba(0, 0, 0, 0.55);
-}
-
-.dark .sf-slogan-card:hover {
     border-color: rgba(215, 110, 178, 0.65);
-    box-shadow: 0 0 44px rgba(152, 50, 117, 0.36), 0 20px 44px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 0 44px rgba(152, 50, 117, 0.38), 0 20px 44px rgba(0, 0, 0, 0.70);
 }
 
 /* FAQ Accordion */

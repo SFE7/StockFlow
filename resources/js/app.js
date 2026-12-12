@@ -457,6 +457,19 @@ function initScrollReveal() {
     items.forEach((el) => observer.observe(el));
 }
 
+function initPasswordToggles() {
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.getAttribute('data-toggle-password'));
+            if (!input) return;
+            const showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            btn.querySelector('[data-eye-open]')?.classList.toggle('hidden', !showing);
+            btn.querySelector('[data-eye-closed]')?.classList.toggle('hidden', showing);
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initIcons();
     syncThemeButtons();
@@ -469,4 +482,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initDashboardCharts();
     initFaqAccordion();
     initScrollReveal();
+    initPasswordToggles();
 });
