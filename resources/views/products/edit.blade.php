@@ -1,14 +1,38 @@
 @extends('layouts.app')
 
-@section('title', 'Edit product · StockFlow')
+@section('title', 'Edit Product · StockFlow')
+@section('page_title', 'Edit Product')
+
+@php
+    $breadcrumbs = [
+        ['label' => 'Dashboard', 'url' => route('dashboard')],
+        ['label' => 'Inventory', 'url' => route('products.index')],
+        ['label' => $product->name],
+    ];
+@endphp
 
 @section('content')
-    <div class="mb-6">
-        <a href="{{ route('products.index') }}" class="text-sm font-medium text-indigo-700 hover:text-indigo-900">← Products</a>
-        <h1 class="mt-3 text-2xl font-bold tracking-tight">Edit product</h1>
-        <p class="mt-1 text-sm text-slate-500">Update product details. Use stock movements to change inventory quantities.</p>
-    </div>
-    <section class="max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        @include('products._form', ['action' => route('products.update', $product), 'method' => 'PUT', 'submitLabel' => 'Save changes'])
+    <x-page-header
+        eyebrow="Catalog"
+        :title="'Edit '.$product->name"
+        description="Update product metadata and reorder thresholds. Use stock movements to adjust quantities."
+    >
+        <x-slot:actions>
+            <x-button variant="secondary" size="sm" :href="route('products.movements.index', $product)">
+                <i data-lucide="arrow-left-right" class="h-4 w-4"></i>
+                <span>Stock Movements</span>
+            </x-button>
+            <x-button variant="ghost" size="sm" :href="route('products.index')">
+                <span>Back to Inventory</span>
+            </x-button>
+        </x-slot:actions>
+    </x-page-header>
+
+    <section class="sf-card max-w-3xl p-6">
+        @include('products._form', [
+            'action' => route('products.update', $product),
+            'method' => 'PUT',
+            'submitLabel' => 'Save Changes',
+        ])
     </section>
 @endsection

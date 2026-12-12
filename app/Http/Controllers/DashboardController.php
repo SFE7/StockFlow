@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\StockMovement;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -28,12 +29,59 @@ class DashboardController extends Controller
             ->whereColumn('quantity', '<=', 'min_stock')
             ->count();
 
+        $outOfStockCount = Product::query()
+            ->where('quantity', '<=', 0)
+            ->count();
+
+        $lowStockOnlyCount = Product::query()
+            ->where('quantity', '>', 0)
+            ->whereColumn('quantity', '<=', 'min_stock')
+            ->count();
+
+        $inStockCount = Product::query()
+            ->whereColumn('quantity', '>', 'min_stock')
+            ->count();
+
         $recentMovements = StockMovement::query()
             ->with('product.category')
             ->latest()
             ->limit(8)
             ->get();
 
-        return view('dashboard', compact('totals', 'lowStockCount', 'lowStockProducts', 'recentMovements'));
+        $days = collect(range(13, 0))->map(fn (int $offset) => Carbon::today()->subDays($offset));
+        $startDate = $days->first()->startOfDay();
+
+        $movementsByDay = StockMovement::query()
+            ->where('created_at', '>=', $startDate)
+            ->selectRaw('DATE(created_at) as move_date')
+            ->selectRaw("SUM(CASE WHEN type = 'IN' THEN quantity ELSE 0 END) as total_in")
+            ->selectRaw("SUM(CASE WHEN type = 'OUT' THEN quantity ELSE 0 END) as total_out")
+            ->groupBy('move_date')
+            ->get()
+            ->keyBy('move_date');
+
+        $movementTimeline = [
+            'labels' => $days->map(fn (Carbon $d) => $d->format('M j'))->values()->all(),
+            'in' => $days->map(fn (Carbon $d) => (int) ($movementsByDay->get($d->toDateString())?->total_in ?? 0))->values()->all(),
+            'out' => $days->map(fn (Carbon $d) => (int) ($movementsByDay->get($d->toDateString())?->total_out ?? 0))->values()->all(),
+        ];
+
+        $distributionChart = [
+            'inStock' => $inStockCount,
+            'lowStock' => $lowStockOnlyCount,
+            'outOfStock' => $outOfStockCount,
+        ];
+
+        return view('dashboard', compact(
+            'totals',
+            'lowStockCount',
+            'outOfStockCount',
+            'lowStockOnlyCount',
+            'inStockCount',
+            'lowStockProducts',
+            'recentMovements',
+            'movementTimeline',
+            'distributionChart'
+        ));
     }
 }

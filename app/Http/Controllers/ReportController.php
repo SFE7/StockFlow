@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\StockMovement;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class ReportController extends Controller
+{
+    public function index(): View
+    {
+        $summary = Product::query()
+            ->selectRaw('COUNT(*) as total_products')
+            ->selectRaw('COALESCE(SUM(quantity), 0) as total_units')
+            ->selectRaw('COALESCE(SUM(quantity * price), 0) as total_value')
+            ->selectRaw('SUM(CASE WHEN quantity <= 0 THEN 1 ELSE 0 END) as out_of_stock_count')
+            ->selectRaw('SUM(CASE WHEN quantity > 0 AND quantity <= min_stock THEN 1 ELSE 0 END) as low_stock_count')
+            ->selectRaw('SUM(CASE WHEN quantity > min_stock THEN 1 ELSE 0 END) as in_stock_count')
+            ->first();
+
+        $categoryBreakdown = Category::query()
+            ->withCount('products')
+            ->leftJoin('products', 'categories.id', '=', 'products.category_id')
+            ->selectRaw('categories.id, categories.name, COALESCE(SUM(products.quantity), 0) as total_units, COALESCE(SUM(products.quantity * products.price), 0) as total_value')
+            ->groupBy('categories.id', 'categories.name')
+            ->orderByDesc('total_value')
+            ->get();
+
+        $movementSummary = StockMovement::query()
+            ->selectRaw("SUM(CASE WHEN type = 'IN' THEN quantity ELSE 0 END) as total_in")
+            ->selectRaw("SUM(CASE WHEN type = 'OUT' THEN quantity ELSE 0 END) as total_out")
+            ->selectRaw('COUNT(*) as total_movements')
+            ->first();
+
+        return view('reports.index', compact('summary', 'categoryBreakdown', 'movementSummary'));
+    }
+
+    public function exportInventoryCsv(): StreamedResponse
+    {
+        $products = Product::query()->with('category')->orderBy('name')->get();
+
+        return response()->streamDownload(function () use ($products) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['SKU', 'Product Name', 'Category', 'Unit Price', 'Quantity', 'Min Stock', 'Status', 'Inventory Value']);
+
+            foreach ($products as $product) {
+                $status = match ($product->stockStatus()) {
+                    'out_of_stock' => 'Out of Stock',
+                    'low_stock' => 'Low Stock',
+                    default => 'In Stock',
+                };
+
+                fputcsv($handle, [
+                    $product->sku,
+                    $product->name,
+                    $product->category?->name ?? 'Uncategorized',
+                    number_format((float) $product->price, 2, '.', ''),
+                    $product->quantity,
+                    $product->min_stock,
+                    $status,
+                    number_format((float) $product->price * $product->quantity, 2, '.', ''),
+                ]);
+            }
+
+            fclose($handle);
+        }, 'stockflow-inventory-'.now()->format('Y-m-d').'.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+}

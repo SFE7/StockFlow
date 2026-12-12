@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,13 @@ class ProductController extends Controller
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'category' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:in_stock,low_stock,out_of_stock'],
+            'sort' => ['nullable', 'in:name,sku,price,quantity,min_stock'],
+            'direction' => ['nullable', 'in:asc,desc'],
         ]);
+
+        $sort = $validated['sort'] ?? 'name';
+        $direction = $validated['direction'] ?? 'asc';
 
         $products = Product::query()
             ->when($validated['search'] ?? null, function ($query, $search) {
@@ -30,19 +37,62 @@ class ProductController extends Controller
                 'category',
                 fn ($query) => $query->where('name', $category)
             ))
+            ->when($validated['status'] ?? null, function ($query, $status) {
+                match ($status) {
+                    'out_of_stock' => $query->where('quantity', '<=', 0),
+                    'low_stock' => $query->where('quantity', '>', 0)->whereColumn('quantity', '<=', 'min_stock'),
+                    'in_stock' => $query->whereColumn('quantity', '>', 'min_stock'),
+                };
+            })
             ->with('category')
-            ->orderBy('name')
+            ->orderBy($sort, $direction)
             ->paginate(15)
             ->withQueryString();
 
         $categories = Category::query()->orderBy('name')->pluck('name');
 
-        return view('products.index', compact('products', 'categories'));
+        return view('products.index', compact('products', 'categories', 'sort', 'direction'));
+    }
+
+    public function search(Request $request): JsonResponse
+    {
+        $q = $request->string('q')->trim()->toString();
+
+        if ($q === '') {
+            return response()->json(['items' => []]);
+        }
+
+        $items = Product::query()
+            ->with('category')
+            ->where(function ($query) use ($q) {
+                $query->where('name', 'like', "%{$q}%")
+                    ->orWhere('sku', 'like', "%{$q}%");
+            })
+            ->orderBy('name')
+            ->limit(6)
+            ->get()
+            ->map(fn (Product $product) => [
+                'id' => $product->id,
+                'name' => $product->name,
+                'sku' => $product->sku,
+                'category' => $product->category?->name ?? 'Uncategorized',
+                'quantity' => $product->quantity,
+                'status' => $product->stockStatus(),
+                'url' => route('products.movements.index', $product),
+                'edit_url' => route('products.edit', $product),
+            ]);
+
+        return response()->json(['items' => $items]);
     }
 
     public function create(): View
     {
-        return view('products.create', ['product' => new Product]);
+        $categories = Category::query()->orderBy('name')->pluck('name');
+
+        return view('products.create', [
+            'product' => new Product,
+            'categories' => $categories,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -60,7 +110,9 @@ class ProductController extends Controller
 
     public function edit(Product $product): View
     {
-        return view('products.edit', compact('product'));
+        $categories = Category::query()->orderBy('name')->pluck('name');
+
+        return view('products.edit', compact('product', 'categories'));
     }
 
     public function update(Request $request, Product $product): RedirectResponse

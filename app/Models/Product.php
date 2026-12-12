@@ -39,8 +39,26 @@ class Product extends Model
         return $this->hasMany(StockMovement::class);
     }
 
+    public function isOutOfStock(): bool
+    {
+        return $this->quantity <= 0;
+    }
+
     public function isLowOnStock(): bool
     {
         return $this->quantity <= $this->min_stock;
+    }
+
+    public function stockStatus(): string
+    {
+        if ($this->quantity <= 0) {
+            return 'out_of_stock';
+        }
+
+        if ($this->quantity <= $this->min_stock) {
+            return 'low_stock';
+        }
+
+        return 'in_stock';
     }
 }

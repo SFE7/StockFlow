@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\SystemNotification;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+class NotificationController extends Controller
+{
+    public function markAsRead(Request $request, SystemNotification $notification): RedirectResponse|JsonResponse
+    {
+        if ($notification->read_at === null) {
+            $notification->update(['read_at' => now()]);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'unread_count' => SystemNotification::whereNull('read_at')->count(),
+            ]);
+        }
+
+        return back()->with('success', 'Notification marked as read.');
+    }
+
+    public function markAllAsRead(Request $request): RedirectResponse|JsonResponse
+    {
+        SystemNotification::whereNull('read_at')->update(['read_at' => now()]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'unread_count' => 0,
+            ]);
+        }
+
+        return back()->with('success', 'All notifications marked as read.');
+    }
+}

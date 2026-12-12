@@ -5,7 +5,220 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+    :root {
+        --sf-bg: #f4f5f7;
+        --sf-surface: rgba(255, 255, 255, 0.82);
+        --sf-surface-solid: #ffffff;
+        --sf-surface-muted: rgba(241, 245, 249, 0.72);
+        --sf-border: rgba(15, 23, 42, 0.08);
+        --sf-border-strong: rgba(15, 23, 42, 0.14);
+        --sf-text: #0f172a;
+        --sf-text-muted: #64748b;
+        --sf-shadow: 0 8px 30px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+        --sf-shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.10), 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .dark {
+        --sf-bg: #09090d;
+        --sf-surface: rgba(20, 20, 27, 0.74);
+        --sf-surface-solid: #14141b;
+        --sf-surface-muted: rgba(255, 255, 255, 0.04);
+        --sf-border: rgba(255, 255, 255, 0.09);
+        --sf-border-strong: rgba(255, 255, 255, 0.16);
+        --sf-text: #f8fafc;
+        --sf-text-muted: #94a3b8;
+        --sf-shadow: 0 10px 35px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        --sf-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    html {
+        font-family: var(--font-sans);
+        background-color: var(--sf-bg);
+        color: var(--sf-text);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+        background-color: var(--sf-bg);
+        color: var(--sf-text);
+        transition: background-color 220ms ease, color 220ms ease;
+    }
+}
+
+/* Liquid Glass Surfaces */
+.sf-glass {
+    background: var(--sf-surface);
+    border: 1px solid var(--sf-border);
+    box-shadow: var(--sf-shadow);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+.sf-glass-strong {
+    background: var(--sf-surface);
+    border: 1px solid var(--sf-border-strong);
+    box-shadow: var(--sf-shadow-lg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+
+.sf-card {
+    background: var(--sf-surface);
+    border: 1px solid var(--sf-border);
+    border-radius: 18px;
+    box-shadow: var(--sf-shadow);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 220ms ease;
+}
+
+.sf-card-hover:hover {
+    transform: translateY(-1px);
+    border-color: var(--sf-border-strong);
+}
+
+/* Dark Theme Ambient Gradient Orbs (#983275, #811d5e, #fd2f24, #ff6f01, #fed800) */
+.sf-ambient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 350ms ease;
+}
+
+.dark .sf-ambient-bg {
+    opacity: 1;
+}
+
+.sf-orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(120px);
+    will-change: transform;
+}
+
+.sf-orb-1 {
+    width: 560px;
+    height: 560px;
+    top: -160px;
+    left: -120px;
+    background: radial-gradient(circle, #983275 0%, rgba(152, 50, 117, 0) 70%);
+    opacity: 0.34;
+}
+
+.sf-orb-2 {
+    width: 620px;
+    height: 620px;
+    top: 8%;
+    right: -180px;
+    background: radial-gradient(circle, #811d5e 0%, rgba(129, 29, 94, 0) 70%);
+    opacity: 0.30;
+}
+
+.sf-orb-3 {
+    width: 480px;
+    height: 480px;
+    bottom: -140px;
+    left: 22%;
+    background: radial-gradient(circle, #fd2f24 0%, rgba(253, 47, 36, 0) 70%);
+    opacity: 0.20;
+}
+
+.sf-orb-4 {
+    width: 500px;
+    height: 500px;
+    bottom: 5%;
+    right: 12%;
+    background: radial-gradient(circle, #ff6f01 0%, rgba(255, 111, 1, 0) 70%);
+    opacity: 0.18;
+}
+
+.sf-orb-5 {
+    width: 420px;
+    height: 420px;
+    top: 38%;
+    left: 42%;
+    background: radial-gradient(circle, #fed800 0%, rgba(254, 216, 0, 0) 70%);
+    opacity: 0.11;
+}
+
+/* Light theme subtle ambient wash */
+.sf-light-wash {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(900px 500px at 10% -10%, rgba(99, 102, 241, 0.06), transparent 65%),
+        radial-gradient(800px 500px at 95% 0%, rgba(14, 165, 233, 0.05), transparent 65%);
+    transition: opacity 300ms ease;
+}
+
+.dark .sf-light-wash {
+    opacity: 0;
+}
+
+/* Sidebar collapsed state on desktop */
+@media (min-width: 1024px) {
+    .sf-sidebar-collapsed #sf-sidebar {
+        width: 80px;
+    }
+
+    .sf-sidebar-collapsed #sf-main-shell {
+        padding-left: 80px;
+    }
+
+    .sf-sidebar-collapsed .sf-sidebar-label,
+    .sf-sidebar-collapsed .sf-sidebar-plan-card,
+    .sf-sidebar-collapsed .sf-sidebar-section-title {
+        display: none;
+    }
+
+    .sf-sidebar-collapsed .sf-sidebar-link {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .sf-sidebar-collapsed .sf-sidebar-tooltip {
+        display: block;
+    }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
