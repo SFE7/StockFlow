@@ -70,7 +70,7 @@ class StockMovementController extends Controller
 
         return redirect()
             ->route('movements.index')
-            ->with('success', "Stock movement recorded for {$product->name}.");
+            ->with('success', __('app.movements.recorded_for', ['name' => $product->name]));
     }
 
     public function index(Request $request, Product $product): View
@@ -100,7 +100,7 @@ class StockMovementController extends Controller
 
         return redirect()
             ->route('products.movements.index', $product)
-            ->with('success', 'Stock movement recorded.');
+            ->with('success', __('app.movements.recorded'));
     }
 
     private function executeMovement(Request $request, Product $product, array $validated): void
@@ -118,7 +118,7 @@ class StockMovementController extends Controller
 
             if ($movementType === StockMovement::TYPE_EXIT && $quantity > $quantityBefore) {
                 throw ValidationException::withMessages([
-                    'quantity' => 'The exit quantity cannot exceed the available stock.',
+                    'quantity' => __('app.movements.exit_exceeds'),
                 ]);
             }
 
@@ -128,7 +128,7 @@ class StockMovementController extends Controller
 
             if ($quantityAfter > 2147483647) {
                 throw ValidationException::withMessages([
-                    'quantity' => 'The resulting stock exceeds the supported quantity.',
+                    'quantity' => __('app.movements.overflow'),
                 ]);
             }
 

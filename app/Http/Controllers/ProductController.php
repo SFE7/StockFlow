@@ -115,7 +115,7 @@ class ProductController extends Controller
             ]);
         });
 
-        return redirect()->route('products.index')->with('success', "{$product->name} was created.");
+        return redirect()->route('products.index')->with('success', __('app.products.created', ['name' => $product->name]));
     }
 
     public function edit(Request $request, Product $product): View
@@ -144,7 +144,7 @@ class ProductController extends Controller
             $product->update($validated + ['category_id' => $category->id]);
         });
 
-        return redirect()->route('products.index')->with('success', "{$product->name} was updated.");
+        return redirect()->route('products.index')->with('success', __('app.products.updated', ['name' => $product->name]));
     }
 
     public function destroy(Request $request, Product $product): RedirectResponse
@@ -153,7 +153,7 @@ class ProductController extends Controller
 
         if ($product->stockMovements()->exists()) {
             return back()->withErrors([
-                'product' => 'Products with stock movement history cannot be deleted.',
+                'product' => __('app.products.cannot_delete_history'),
             ]);
         }
 
@@ -163,11 +163,11 @@ class ProductController extends Controller
             report($exception);
 
             return back()->withErrors([
-                'product' => 'The product could not be deleted because it is referenced by other records.',
+                'product' => __('app.products.cannot_delete_ref'),
             ]);
         }
 
-        return redirect()->route('products.index')->with('success', "{$product->name} was deleted.");
+        return redirect()->route('products.index')->with('success', __('app.products.deleted', ['name' => $product->name]));
     }
 
     private function validatedProduct(Request $request, ?Product $product = null): array

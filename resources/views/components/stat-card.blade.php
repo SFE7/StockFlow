@@ -31,7 +31,7 @@
         <div class="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>{{ $subtext }}</span>
             @if ($href)
-                <a href="{{ $href }}" class="font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">View →</a>
+                <a href="{{ $href }}" class="font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">{{ __('app.common.view') }}</a>
             @endif
         </div>
     @endif

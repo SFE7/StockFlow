@@ -43,7 +43,7 @@ class SettingsController extends Controller
         $user->email = $validated['email'];
         $user->save();
 
-        return redirect()->route('settings.index')->with('success', 'Profile settings saved.');
+        return redirect()->route('settings.index')->with('success', __('app.settings.profile_saved'));
     }
 
     public function removeAvatar(Request $request): RedirectResponse
@@ -59,7 +59,7 @@ class SettingsController extends Controller
             $user->save();
         }
 
-        return redirect()->route('settings.index')->with('success', 'Profile picture removed.');
+        return redirect()->route('settings.index')->with('success', __('app.settings.avatar_removed'));
     }
 
     public function updatePassword(Request $request): RedirectResponse
@@ -78,6 +78,6 @@ class SettingsController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        return redirect()->route('settings.index')->with('success', 'Password updated.');
+        return redirect()->route('settings.index')->with('success', __('app.settings.password_updated'));
     }
 }

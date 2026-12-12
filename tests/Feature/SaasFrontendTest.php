@@ -101,7 +101,7 @@ class SaasFrontendTest extends TestCase
 
     public function test_reports_settings_subscription_and_product_search(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['locale' => 'en']);
         $this->actingAs($user);
 
         $category = Category::create(['user_id' => $user->id, 'name' => 'Cables']);
@@ -117,7 +117,7 @@ class SaasFrontendTest extends TestCase
         $this->get(route('reports.index'))->assertOk()->assertSee('Cables');
         $this->get(route('reports.export.inventory'))->assertOk();
         $this->get(route('settings.index'))->assertOk()->assertSee('Appearance');
-        $this->get(route('subscription.index'))->assertOk()->assertSee('FREE PLAN')->assertSee('COMING SOON');
+        $this->get(route('subscription.index'))->assertOk()->assertSee('FREE PLAN')->assertSee('Coming Soon');
 
         $this->getJson(route('products.search', ['q' => 'USB']))
             ->assertOk()

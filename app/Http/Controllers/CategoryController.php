@@ -42,7 +42,7 @@ class CategoryController extends Controller
 
         $category = $user->categories()->create($validated);
 
-        return redirect()->route('categories.index')->with('success', "Category \"{$category->name}\" was created.");
+        return redirect()->route('categories.index')->with('success', __('app.categories.created', ['name' => $category->name]));
     }
 
     public function update(Request $request, Category $category): RedirectResponse
@@ -63,7 +63,7 @@ class CategoryController extends Controller
 
         $category->update($validated);
 
-        return redirect()->route('categories.index')->with('success', "Category \"{$category->name}\" was updated.");
+        return redirect()->route('categories.index')->with('success', __('app.categories.updated', ['name' => $category->name]));
     }
 
     public function destroy(Request $request, Category $category): RedirectResponse
@@ -72,7 +72,7 @@ class CategoryController extends Controller
 
         if ($category->products()->exists()) {
             return back()->withErrors([
-                'category' => 'Categories that contain products cannot be deleted.',
+                'category' => __('app.categories.cannot_delete_in_use'),
             ]);
         }
 
@@ -82,10 +82,10 @@ class CategoryController extends Controller
             report($exception);
 
             return back()->withErrors([
-                'category' => 'This category could not be deleted because it is referenced by products.',
+                'category' => __('app.categories.cannot_delete_ref'),
             ]);
         }
 
-        return redirect()->route('categories.index')->with('success', "Category \"{$category->name}\" was deleted.");
+        return redirect()->route('categories.index')->with('success', __('app.categories.deleted', ['name' => $category->name]));
     }
 }

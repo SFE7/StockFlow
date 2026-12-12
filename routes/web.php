@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReportController;
@@ -11,8 +12,9 @@ use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
-// Public marketing landing page
+// Public marketing landing page & language switching
 Route::view('/', 'landing')->name('landing');
+Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
 
 // Public authentication routes
 Route::middleware('guest')->group(function () {

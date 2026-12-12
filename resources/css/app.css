@@ -168,14 +168,14 @@
     opacity: 0;
 }
 
-/* Sidebar collapsed state on desktop */
+/* Sidebar collapsed state on desktop (logical properties for LTR & RTL) */
 @media (min-width: 1024px) {
     .sf-sidebar-collapsed #sf-sidebar {
         width: 80px;
     }
 
     .sf-sidebar-collapsed #sf-main-shell {
-        padding-left: 80px;
+        padding-inline-start: 80px;
     }
 
     .sf-sidebar-collapsed #sf-sidebar-header {
@@ -199,13 +199,44 @@
 
     .sf-sidebar-collapsed .sf-sidebar-link {
         justify-content: center;
-        padding-left: 0;
-        padding-right: 0;
+        padding-inline: 0;
     }
 
     .sf-sidebar-collapsed .sf-sidebar-tooltip {
         display: block;
     }
+}
+
+/* =====================================================================
+ * ARABIC / RTL SUPPORT
+ * - IBM Plex Sans Arabic font
+ * - Zero letter-spacing so Arabic ligatures render properly
+ * - Flip ONLY the hero beam background horizontally in RTL
+ * ===================================================================== */
+html[dir="rtl"] {
+    font-family: 'IBM Plex Sans Arabic', 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html[dir="rtl"] body,
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] p,
+html[dir="rtl"] span,
+html[dir="rtl"] a,
+html[dir="rtl"] button,
+html[dir="rtl"] label,
+html[dir="rtl"] th {
+    letter-spacing: 0 !important;
+}
+
+html[dir="rtl"] .sf-hero-bg-img {
+    transform: scaleX(-1);
+}
+
+/* Mirror directional arrow icons in RTL */
+html[dir="rtl"] .sf-rtl-flip {
+    transform: scaleX(-1);
 }
 
 /* Custom subtle scrollbars */

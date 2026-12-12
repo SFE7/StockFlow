@@ -62,7 +62,7 @@ class DashboardController extends Controller
             ->keyBy('move_date');
 
         $movementTimeline = [
-            'labels' => $days->map(fn (Carbon $d) => $d->format('M j'))->values()->all(),
+            'labels' => $days->map(fn (Carbon $d) => $d->translatedFormat('M j'))->values()->all(),
             'in' => $days->map(fn (Carbon $d) => (int) ($movementsByDay->get($d->toDateString())?->total_in ?? 0))->values()->all(),
             'out' => $days->map(fn (Carbon $d) => (int) ($movementsByDay->get($d->toDateString())?->total_out ?? 0))->values()->all(),
         ];

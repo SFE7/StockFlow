@@ -25,7 +25,7 @@ class NotificationController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Notification marked as read.');
+        return back()->with('success', __('app.notifications.marked_read'));
     }
 
     public function markAllAsRead(Request $request): RedirectResponse|JsonResponse
@@ -39,6 +39,6 @@ class NotificationController extends Controller
             ]);
         }
 
-        return back()->with('success', 'All notifications marked as read.');
+        return back()->with('success', __('app.notifications.all_marked_read'));
     }
 }

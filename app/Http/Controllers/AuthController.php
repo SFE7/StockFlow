@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class AuthController extends Controller
             $seconds = RateLimiter::availableIn($throttleKey);
 
             throw ValidationException::withMessages([
-                'email' => "Too many login attempts. Please try again in {$seconds} seconds.",
+                'email' => __('app.auth.too_many_attempts', ['seconds' => $seconds]),
             ]);
         }
 
@@ -40,13 +41,13 @@ class AuthController extends Controller
             RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
 
-            return redirect()->intended(route('dashboard'))->with('success', 'Welcome back to StockFlow.');
+            return redirect()->intended(route('dashboard'))->with('success', __('app.auth.welcome_back'));
         }
 
         RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
-            'email' => 'Invalid email or password.',
+            'email' => __('app.auth.invalid_credentials'),
         ])->onlyInput('email');
     }
 
@@ -70,12 +71,16 @@ class AuthController extends Controller
         ]);
         // Explicitly enforce default role; never trust request input for role.
         $user->role = User::ROLE_USER;
+        $cookieLocale = $request->cookie(SetLocale::COOKIE_NAME);
+        $user->locale = in_array($cookieLocale, SetLocale::SUPPORTED, true)
+            ? $cookieLocale
+            : SetLocale::DEFAULT_LOCALE;
         $user->save();
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', 'Your StockFlow account has been created.');
+        return redirect()->route('dashboard')->with('success', __('app.auth.account_created'));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -84,6 +89,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('success', 'You have been signed out.');
+        return redirect()->route('login')->with('success', __('app.auth.signed_out'));
     }
 }

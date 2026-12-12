@@ -52,19 +52,21 @@ class ReportController extends Controller
 
         return response()->streamDownload(function () use ($products) {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['SKU', 'Product Name', 'Category', 'Unit Price', 'Quantity', 'Min Stock', 'Status', 'Inventory Value']);
+            // UTF-8 BOM so Excel / LibreOffice open Arabic text correctly
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, __('app.reports.csv_headers'));
 
             foreach ($products as $product) {
                 $status = match ($product->stockStatus()) {
-                    'out_of_stock' => 'Out of Stock',
-                    'low_stock' => 'Low Stock',
-                    default => 'In Stock',
+                    'out_of_stock' => __('app.common.out_of_stock'),
+                    'low_stock' => __('app.common.low_stock'),
+                    default => __('app.common.in_stock'),
                 };
 
                 fputcsv($handle, [
                     $product->sku,
                     $product->name,
-                    $product->category?->name ?? 'Uncategorized',
+                    $product->category?->name ?? '—',
                     number_format((float) $product->price, 2, '.', ''),
                     $product->quantity,
                     $product->min_stock,

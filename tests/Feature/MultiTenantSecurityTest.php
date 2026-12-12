@@ -75,7 +75,7 @@ class MultiTenantSecurityTest extends TestCase
         $this->post(route('login.attempt'), [
             'email' => 'alice@example.com',
             'password' => 'wrong-password',
-        ])->assertSessionHasErrors(['email' => 'Invalid email or password.']);
+        ])->assertSessionHasErrors(['email' => __('app.auth.invalid_credentials', [], 'ar_TN')]);
 
         $this->assertGuest();
 

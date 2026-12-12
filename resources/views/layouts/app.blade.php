@@ -1,15 +1,33 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar', 'ar_TN'], true) ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'StockFlow')</title>
+    <title>@yield('title', __('app.common.stockflow'))</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets/cube-favicon.svg') }}">
     <link rel="icon" type="image/png" href="{{ asset('assets/cube-favicon.png') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet">
+    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700|ibm-plex-sans-arabic:400,500,600,700" rel="stylesheet">
+    @php
+        $sfI18n = [
+            'themeLight' => __('app.theme.light'),
+            'themeDark' => __('app.theme.dark'),
+            'toLight' => __('app.theme.to_light'),
+            'toDark' => __('app.theme.to_dark'),
+            'noMatches' => __('app.common.no_matches'),
+            'viewAllMatching' => __('app.common.view_all_matching'),
+            'inStock' => __('app.common.in_stock'),
+            'lowStock' => __('app.common.low_stock'),
+            'outOfStock' => __('app.common.out_of_stock'),
+            'confirmTitle' => __('app.common.confirm_action'),
+            'confirmDefault' => __('app.common.confirm_default'),
+            'chartIn' => __('app.dashboard.chart_in'),
+            'chartOut' => __('app.dashboard.chart_out'),
+        ];
+    @endphp
     <script>
+        window.StockFlowI18n = @json($sfI18n);
         (function () {
             try {
                 var theme = localStorage.getItem('stockflow_theme') || 'light';
@@ -40,9 +58,9 @@
     <div class="relative z-10 min-h-screen">
         <x-sidebar />
 
-        <div id="sf-main-shell" class="min-h-screen transition-all duration-200 lg:pl-68">
+        <div id="sf-main-shell" class="min-h-screen transition-all duration-200 lg:ps-68">
             <x-topbar
-                :title="$__env->yieldContent('page_title', 'Dashboard')"
+                :title="$__env->yieldContent('page_title', __('app.nav.dashboard'))"
                 :breadcrumbs="$breadcrumbs ?? []"
                 :notifications="$navNotifications ?? collect()"
                 :unread-count="$unreadNotificationsCount ?? 0"
