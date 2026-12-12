@@ -7,9 +7,7 @@
     <div class="mx-auto max-w-md py-8">
         <section class="sf-card p-6 sm:p-8">
             <div class="text-center">
-                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-950">
-                    <i data-lucide="user-plus" class="h-5 w-5"></i>
-                </div>
+                <x-logo size="h-12 w-12" rounded="rounded-2xl" class="mx-auto" />
                 <h1 class="mt-4 text-xl font-bold text-slate-900 dark:text-white">Create your account</h1>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Start managing your inventory with StockFlow.</p>
             </div>
