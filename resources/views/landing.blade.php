@@ -3,7 +3,7 @@
     $ctaUrl = $isAuthenticated ? route('dashboard') : route('login');
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark scroll-smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,24 +12,52 @@
     <meta property="og:title" content="StockFlow — Simple Inventory Management for Small Businesses">
     <meta property="og:description" content="Manage products, track stock movements, and monitor inventory with StockFlow. A simpler way for small businesses to stay organized.">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="{{ asset('assets/logo.png') }}">
+    <meta property="og:image" content="{{ asset('assets/cube-white.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/cube-favicon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('assets/cube-favicon.png') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                // Shared theme key with dashboard; default is dark when nothing is saved
+                var theme = localStorage.getItem('stockflow_theme') || 'dark';
+                if (theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="sf-landing min-h-screen overflow-x-hidden bg-black text-white antialiased">
+<body class="sf-landing min-h-screen overflow-x-hidden antialiased">
 
     {{-- ================================================================
-         SECTION 1 — TOP BAR (minimal, transparent over hero, dark only)
+         SECTION 1 — TOP BAR (minimal, transparent over hero)
          ================================================================ --}}
     <header class="relative z-30 w-full">
         <div class="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-            <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
-                <x-logo size="h-8 w-8" rounded="rounded-lg" />
-                <span class="text-base font-bold tracking-tight text-white">StockFlow</span>
+            <a href="{{ route('landing') }}" class="inline-flex items-center transition hover:opacity-90">
+                <x-logo :size="34" text-class="text-base font-semibold tracking-tight text-slate-900 dark:text-white" />
             </a>
 
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <button
+                    type="button"
+                    data-theme-toggle-btn
+                    onclick="window.toggleStockFlowTheme()"
+                    aria-label="Switch to light theme"
+                    title="Switch to light theme"
+                    class="sf-btn-quiet flex h-9 w-9 shrink-0 items-center justify-center rounded-full cursor-pointer"
+                >
+                    <i data-lucide="moon" class="h-4 w-4 dark:hidden"></i>
+                    <i data-lucide="sun" class="hidden h-4 w-4 dark:block"></i>
+                </button>
+
                 @if ($isAuthenticated)
                     <a href="{{ route('dashboard') }}" class="sf-btn-glow rounded-full px-5 py-2 text-xs font-semibold sm:text-sm">
                         Go to Dashboard
@@ -48,38 +76,27 @@
 
     <main>
         {{-- ================================================================
-             SECTION 2 — HERO (sock_bg.webp / sock_bg.png full-width cover)
+             SECTION 2 — HERO (only active theme background image loads)
              ================================================================ --}}
-        <section class="relative -mt-20 overflow-hidden bg-black pt-28 sm:pt-32 lg:pt-36">
-            {{-- Background image: anchored top, beam at ~74% from left, bottom fade only --}}
+        <section class="relative -mt-20 overflow-hidden bg-[#FAFAFC] pt-28 sm:pt-32 lg:pt-36 dark:bg-black">
             <div class="pointer-events-none absolute inset-x-0 top-0 z-0 h-[820px] sm:h-[900px] lg:h-[980px]" aria-hidden="true">
-                <picture>
-                    <source srcset="{{ asset('assets/sock_bg.webp') }}" type="image/webp">
-                    <img
-                        src="{{ asset('assets/sock_bg.png') }}"
-                        alt=""
-                        class="h-full w-full object-cover object-[74%_top] opacity-45 lg:opacity-100"
-                        loading="eager"
-                        decoding="async"
-                    >
-                </picture>
+                <div class="sf-hero-bg-img h-full w-full opacity-45 lg:opacity-100"></div>
                 <div class="sf-hero-bg-fade absolute inset-0"></div>
             </div>
 
             <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="grid items-end gap-10 lg:grid-cols-12">
-                    {{-- Left: Wide balanced headline column (2–3 balanced lines, no orphan word) --}}
                     <div class="max-w-4xl lg:col-span-8">
-                        <p class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e7a5d0]">
+                        <p class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#811d5e] dark:text-[#e7a5d0]">
                             <span class="h-1.5 w-1.5 rounded-full bg-[#983275]"></span>
                             Inventory management, made simple
                         </p>
 
-                        <h1 class="mt-5 text-balance text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[58px]">
+                        <h1 class="mt-5 text-balance text-4xl font-bold leading-[1.08] tracking-tight text-[#0F172A] sm:text-5xl lg:text-[58px] dark:text-white">
                             Your business is complicated enough. Your inventory shouldn't be.
                         </h1>
 
-                        <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+                        <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
                             Manage your products, track stock movements, and know exactly what's available. Everything you need, without the overwhelming complexity.
                         </p>
 
@@ -92,153 +109,151 @@
                             </a>
                         </div>
 
-                        <p class="mt-4 text-xs text-slate-400">
+                        <p class="mt-4 text-xs text-slate-500 dark:text-slate-400">
                             Simple setup. Easy to use. Built for growing businesses.
                         </p>
                     </div>
 
-                    {{-- Right: Floating Dark Glass Slogan Card --}}
                     <div class="lg:col-span-4 lg:flex lg:justify-end">
                         <a href="{{ $ctaUrl }}" class="sf-slogan-card block max-w-xs rounded-2xl p-5">
                             <div class="flex items-center justify-between gap-3">
-                                <span class="rounded-full bg-[#983275]/25 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f0c0df]">
+                                <span class="rounded-full bg-[#983275]/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#811d5e] dark:bg-[#983275]/25 dark:text-[#f0c0df]">
                                     StockFlow
                                 </span>
-                                <i data-lucide="arrow-up-right" class="h-4 w-4 text-[#e7a5d0]"></i>
+                                <i data-lucide="arrow-up-right" class="h-4 w-4 text-[#811d5e] dark:text-[#e7a5d0]"></i>
                             </div>
-                            <p class="mt-3 text-lg font-bold tracking-tight text-white">
+                            <p class="mt-3 text-lg font-bold tracking-tight text-[#0F172A] dark:text-white">
                                 Less counting. More selling.
                             </p>
-                            <p class="mt-1 text-xs leading-relaxed text-slate-300">
+                            <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                                 Know what's on your shelves before your customers ask.
                             </p>
-                            <p class="mt-3 text-xs font-semibold text-[#f0b4db]">
+                            <p class="mt-3 text-xs font-semibold text-[#811d5e] dark:text-[#f0b4db]">
                                 {{ $isAuthenticated ? 'Open your dashboard →' : 'Log in and see your stock →' }}
                             </p>
                         </a>
                     </div>
                 </div>
 
-                {{-- Dashboard Preview overlapping the lower part of the beam --}}
+                {{-- Dashboard Preview --}}
                 <div class="sf-preview-frame mt-14 overflow-hidden sm:mt-16">
                     <div class="grid min-h-[340px] grid-cols-1 lg:grid-cols-12">
-                        <aside class="hidden border-r border-white/8 bg-[#08080c] p-4 lg:col-span-3 lg:flex lg:flex-col">
-                            <div class="flex items-center gap-2.5 px-2 pb-4">
-                                <x-logo size="h-7 w-7" rounded="rounded-lg" />
-                                <span class="text-sm font-bold text-white">StockFlow</span>
+                        <aside class="hidden border-r border-slate-200/80 bg-slate-50/80 p-4 lg:col-span-3 lg:flex lg:flex-col dark:border-white/8 dark:bg-[#08080c]">
+                            <div class="px-2 pb-4">
+                                <x-logo :size="26" text-class="text-sm font-semibold text-[#0F172A] dark:text-white" />
                             </div>
                             <nav class="space-y-1 text-xs font-medium">
-                                <div class="flex items-center gap-2.5 rounded-lg bg-white px-3 py-2 text-slate-950">
+                                <div class="flex items-center gap-2.5 rounded-lg bg-slate-900 px-3 py-2 text-white dark:bg-white dark:text-slate-950">
                                     <i data-lucide="layout-dashboard" class="h-3.5 w-3.5"></i> Dashboard
                                 </div>
-                                <div class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-400">
+                                <div class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-500 dark:text-slate-400">
                                     <i data-lucide="package" class="h-3.5 w-3.5"></i> Inventory
                                 </div>
-                                <div class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-400">
+                                <div class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-500 dark:text-slate-400">
                                     <i data-lucide="folder-tree" class="h-3.5 w-3.5"></i> Categories
                                 </div>
-                                <div class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-400">
+                                <div class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-500 dark:text-slate-400">
                                     <i data-lucide="arrow-left-right" class="h-3.5 w-3.5"></i> Stock Movements
                                 </div>
-                                <div class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-400">
+                                <div class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-500 dark:text-slate-400">
                                     <i data-lucide="bar-chart-3" class="h-3.5 w-3.5"></i> Reports
                                 </div>
-                                <div class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-400">
+                                <div class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-500 dark:text-slate-400">
                                     <i data-lucide="settings" class="h-3.5 w-3.5"></i> Settings
                                 </div>
                             </nav>
                         </aside>
 
                         <div class="p-5 sm:p-7 lg:col-span-9">
-                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-white/8">
                                 <div>
-                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Example Preview</p>
-                                    <p class="text-base font-bold text-white">Inventory Dashboard</p>
+                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Example Preview</p>
+                                    <p class="text-base font-bold text-[#0F172A] dark:text-white">Inventory Dashboard</p>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <span class="rounded-lg border border-white/10 px-3 py-1.5 text-[11px] font-semibold text-slate-300">
+                                    <span class="rounded-lg border border-slate-200 px-3 py-1.5 text-[11px] font-semibold text-slate-600 dark:border-white/10 dark:text-slate-300">
                                         Stock Movements
                                     </span>
-                                    <span class="rounded-lg bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-950">
+                                    <span class="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white dark:bg-white dark:text-slate-950">
                                         + Add Product
                                     </span>
                                 </div>
                             </div>
 
                             <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                                <div class="rounded-xl border border-white/8 bg-white/[0.03] p-3.5">
-                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Products</p>
-                                    <p class="mt-1.5 text-xl font-bold tabular-nums text-white">48</p>
+                                <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-white/8 dark:bg-white/[0.03]">
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Products</p>
+                                    <p class="mt-1.5 text-xl font-bold tabular-nums text-[#0F172A] dark:text-white">48</p>
                                 </div>
-                                <div class="rounded-xl border border-white/8 bg-white/[0.03] p-3.5">
-                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Stock Units</p>
-                                    <p class="mt-1.5 text-xl font-bold tabular-nums text-white">612</p>
+                                <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-white/8 dark:bg-white/[0.03]">
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Stock Units</p>
+                                    <p class="mt-1.5 text-xl font-bold tabular-nums text-[#0F172A] dark:text-white">612</p>
                                 </div>
-                                <div class="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3.5">
-                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-amber-400">Low Stock</p>
-                                    <p class="mt-1.5 text-xl font-bold tabular-nums text-amber-300">5</p>
+                                <div class="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3.5">
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">Low Stock</p>
+                                    <p class="mt-1.5 text-xl font-bold tabular-nums text-amber-800 dark:text-amber-300">5</p>
                                 </div>
-                                <div class="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3.5">
-                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-rose-400">Out of Stock</p>
-                                    <p class="mt-1.5 text-xl font-bold tabular-nums text-rose-300">2</p>
+                                <div class="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3.5">
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400">Out of Stock</p>
+                                    <p class="mt-1.5 text-xl font-bold tabular-nums text-rose-800 dark:text-rose-300">2</p>
                                 </div>
                             </div>
 
                             <div class="mt-5 grid gap-4 md:grid-cols-12">
-                                <div class="overflow-hidden rounded-xl border border-white/8 bg-white/[0.02] md:col-span-7">
-                                    <div class="border-b border-white/8 px-4 py-2.5 text-xs font-semibold text-white">
+                                <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white md:col-span-7 dark:border-white/8 dark:bg-white/[0.02]">
+                                    <div class="border-b border-slate-200/80 px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:border-white/8 dark:text-white">
                                         Product Inventory
                                     </div>
-                                    <div class="divide-y divide-white/6 text-xs">
+                                    <div class="divide-y divide-slate-200/60 text-xs dark:divide-white/6">
                                         <div class="flex items-center justify-between px-4 py-2.5">
                                             <div>
-                                                <p class="font-medium text-white">Cotton Crew T-Shirt</p>
-                                                <p class="text-[10px] text-slate-400">APP-104 · Clothing</p>
+                                                <p class="font-medium text-[#0F172A] dark:text-white">Cotton Crew T-Shirt</p>
+                                                <p class="text-[10px] text-slate-500 dark:text-slate-400">APP-104 · Clothing</p>
                                             </div>
                                             <div class="flex items-center gap-3">
-                                                <span class="font-semibold tabular-nums text-slate-200">42</span>
-                                                <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">In Stock</span>
+                                                <span class="font-semibold tabular-nums text-slate-700 dark:text-slate-200">42</span>
+                                                <span class="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">In Stock</span>
                                             </div>
                                         </div>
                                         <div class="flex items-center justify-between px-4 py-2.5">
                                             <div>
-                                                <p class="font-medium text-white">USB-C Fast Charger</p>
-                                                <p class="text-[10px] text-slate-400">ELC-208 · Electronics</p>
+                                                <p class="font-medium text-[#0F172A] dark:text-white">USB-C Fast Charger</p>
+                                                <p class="text-[10px] text-slate-500 dark:text-slate-400">ELC-208 · Electronics</p>
                                             </div>
                                             <div class="flex items-center gap-3">
-                                                <span class="font-semibold tabular-nums text-amber-400">4</span>
-                                                <span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-400">Low Stock</span>
+                                                <span class="font-semibold tabular-nums text-amber-700 dark:text-amber-400">4</span>
+                                                <span class="rounded-full bg-amber-500/12 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-400">Low Stock</span>
                                             </div>
                                         </div>
                                         <div class="flex items-center justify-between px-4 py-2.5">
                                             <div>
-                                                <p class="font-medium text-white">Ceramic Coffee Mug</p>
-                                                <p class="text-[10px] text-slate-400">HME-015 · Home</p>
+                                                <p class="font-medium text-[#0F172A] dark:text-white">Ceramic Coffee Mug</p>
+                                                <p class="text-[10px] text-slate-500 dark:text-slate-400">HME-015 · Home</p>
                                             </div>
                                             <div class="flex items-center gap-3">
-                                                <span class="font-semibold tabular-nums text-rose-400">0</span>
-                                                <span class="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-400">Out of Stock</span>
+                                                <span class="font-semibold tabular-nums text-rose-700 dark:text-rose-400">0</span>
+                                                <span class="rounded-full bg-rose-500/12 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-400">Out of Stock</span>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="overflow-hidden rounded-xl border border-white/8 bg-white/[0.02] md:col-span-5">
-                                    <div class="border-b border-white/8 px-4 py-2.5 text-xs font-semibold text-white">
+                                <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white md:col-span-5 dark:border-white/8 dark:bg-white/[0.02]">
+                                    <div class="border-b border-slate-200/80 px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:border-white/8 dark:text-white">
                                         Recent Movements
                                     </div>
-                                    <div class="divide-y divide-white/6 text-xs">
+                                    <div class="divide-y divide-slate-200/60 text-xs dark:divide-white/6">
                                         <div class="flex items-center justify-between px-4 py-2.5">
-                                            <span class="text-slate-300">Cotton Crew T-Shirt</span>
-                                            <span class="font-semibold tabular-nums text-emerald-400">+20 IN</span>
+                                            <span class="text-slate-700 dark:text-slate-300">Cotton Crew T-Shirt</span>
+                                            <span class="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">+20 IN</span>
                                         </div>
                                         <div class="flex items-center justify-between px-4 py-2.5">
-                                            <span class="text-slate-300">USB-C Fast Charger</span>
-                                            <span class="font-semibold tabular-nums text-rose-400">−6 OUT</span>
+                                            <span class="text-slate-700 dark:text-slate-300">USB-C Fast Charger</span>
+                                            <span class="font-semibold tabular-nums text-rose-700 dark:text-rose-400">−6 OUT</span>
                                         </div>
                                         <div class="flex items-center justify-between px-4 py-2.5">
-                                            <span class="text-slate-300">Leather Wallet</span>
-                                            <span class="font-semibold tabular-nums text-emerald-400">+12 IN</span>
+                                            <span class="text-slate-700 dark:text-slate-300">Leather Wallet</span>
+                                            <span class="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">+12 IN</span>
                                         </div>
                                     </div>
                                 </div>
@@ -249,45 +264,43 @@
             </div>
         </section>
 
-        {{-- ================================================================
-             SECTION 3 — THE PROBLEM
-             ================================================================ --}}
-        <section class="bg-black">
+        {{-- SECTION 3 — THE PROBLEM --}}
+        <section class="bg-[#FAFAFC] dark:bg-black">
             <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
                 <div class="sf-reveal max-w-2xl">
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#e7a5d0]">The challenge</p>
-                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#811d5e] dark:text-[#e7a5d0]">The challenge</p>
+                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl dark:text-white">
                         Still managing your stock the hard way?
                     </h2>
                 </div>
 
                 <div class="mt-10 grid gap-5 md:grid-cols-3">
                     <article class="sf-land-card sf-reveal p-6">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#983275]/20 text-[#f0b4db]">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#983275]/12 text-[#811d5e] dark:bg-[#983275]/20 dark:text-[#f0b4db]">
                             <i data-lucide="search-x" class="h-5 w-5"></i>
                         </div>
-                        <h3 class="mt-5 text-base font-semibold text-white">Lost track of products</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                        <h3 class="mt-5 text-base font-semibold text-[#0F172A] dark:text-white">Lost track of products</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                             Not sure what you have left? Stop guessing and get a clear view of your inventory.
                         </p>
                     </article>
 
                     <article class="sf-land-card sf-reveal p-6">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/12 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
                             <i data-lucide="alert-triangle" class="h-5 w-5"></i>
                         </div>
-                        <h3 class="mt-5 text-base font-semibold text-white">Running out unexpectedly</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                        <h3 class="mt-5 text-base font-semibold text-[#0F172A] dark:text-white">Running out unexpectedly</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                             Discover low-stock products before they become a problem.
                         </p>
                     </article>
 
                     <article class="sf-land-card sf-reveal p-6">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ff6f01]/15 text-[#ff9c4d]">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ff6f01]/12 text-[#c95500] dark:bg-[#ff6f01]/15 dark:text-[#ff9c4d]">
                             <i data-lucide="clipboard-list" class="h-5 w-5"></i>
                         </div>
-                        <h3 class="mt-5 text-base font-semibold text-white">Too much manual work</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                        <h3 class="mt-5 text-base font-semibold text-[#0F172A] dark:text-white">Too much manual work</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                             Forget messy spreadsheets and repetitive stock calculations. Keep everything organized in one place.
                         </p>
                     </article>
@@ -295,14 +308,12 @@
             </div>
         </section>
 
-        {{-- ================================================================
-             SECTION 4 — FEATURES
-             ================================================================ --}}
-        <section id="features" class="bg-[#050507]">
+        {{-- SECTION 4 — FEATURES --}}
+        <section id="features" class="bg-slate-50/70 dark:bg-[#050507]">
             <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
                 <div class="sf-reveal max-w-2xl">
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#e7a5d0]">Features</p>
-                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#811d5e] dark:text-[#e7a5d0]">Features</p>
+                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl dark:text-white">
                         Everything you need. Nothing you don't.
                     </h2>
                 </div>
@@ -321,25 +332,23 @@
 
                     @foreach ($features as $feature)
                         <article class="sf-land-card sf-reveal p-6">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/8 text-white">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900/5 text-[#0F172A] dark:bg-white/8 dark:text-white">
                                 <i data-lucide="{{ $feature['icon'] }}" class="h-5 w-5"></i>
                             </div>
-                            <h3 class="mt-4 text-base font-semibold text-white">{{ $feature['title'] }}</h3>
-                            <p class="mt-2 text-sm leading-relaxed text-slate-400">{{ $feature['desc'] }}</p>
+                            <h3 class="mt-4 text-base font-semibold text-[#0F172A] dark:text-white">{{ $feature['title'] }}</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{{ $feature['desc'] }}</p>
                         </article>
                     @endforeach
                 </div>
             </div>
         </section>
 
-        {{-- ================================================================
-             SECTION 5 — PRODUCT SHOWCASE
-             ================================================================ --}}
-        <section class="bg-black">
+        {{-- SECTION 5 — PRODUCT SHOWCASE --}}
+        <section class="bg-[#FAFAFC] dark:bg-black">
             <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
                 <div class="sf-reveal max-w-2xl">
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#e7a5d0]">Inside StockFlow</p>
-                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#811d5e] dark:text-[#e7a5d0]">Inside StockFlow</p>
+                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl dark:text-white">
                         Less time managing stock. More time growing your business.
                     </h2>
                 </div>
@@ -347,42 +356,42 @@
                 <div class="mt-14 space-y-20">
                     <div class="sf-reveal grid items-center gap-10 lg:grid-cols-12">
                         <div class="lg:col-span-5">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">01 · Inventory</span>
-                            <h3 class="mt-2 text-2xl font-bold tracking-tight text-white">Your inventory, at a glance</h3>
-                            <p class="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">01 · Inventory</span>
+                            <h3 class="mt-2 text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">Your inventory, at a glance</h3>
+                            <p class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
                                 Search by product name or SKU, filter by category or stock status, edit details, and keep your catalog clean without jumping through endless menus.
                             </p>
                         </div>
                         <div class="sf-preview-frame overflow-hidden p-5 lg:col-span-7">
                             <div class="flex items-center justify-between gap-2 pb-4">
-                                <div class="flex-1 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-500">Search name or SKU...</div>
-                                <div class="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-300">All categories</div>
-                                <div class="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-300">Status</div>
+                                <div class="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-400 dark:border-white/10 dark:text-slate-500">Search name or SKU...</div>
+                                <div class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600 dark:border-white/10 dark:text-slate-300">All categories</div>
+                                <div class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600 dark:border-white/10 dark:text-slate-300">Status</div>
                             </div>
-                            <div class="divide-y divide-white/8 rounded-xl border border-white/8 text-xs">
-                                <div class="grid grid-cols-12 px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                            <div class="divide-y divide-slate-200/70 rounded-xl border border-slate-200/80 text-xs dark:divide-white/8 dark:border-white/8">
+                                <div class="grid grid-cols-12 px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                                     <span class="col-span-5">Product</span>
                                     <span class="col-span-3">Category</span>
                                     <span class="col-span-2 text-right">Qty</span>
                                     <span class="col-span-2 text-right">Status</span>
                                 </div>
                                 <div class="grid grid-cols-12 items-center px-4 py-3">
-                                    <span class="col-span-5 font-medium text-white">Running Sneakers</span>
-                                    <span class="col-span-3 text-slate-400">Footwear</span>
-                                    <span class="col-span-2 text-right font-semibold tabular-nums text-white">18</span>
-                                    <span class="col-span-2 text-right text-emerald-400">In Stock</span>
+                                    <span class="col-span-5 font-medium text-[#0F172A] dark:text-white">Running Sneakers</span>
+                                    <span class="col-span-3 text-slate-500 dark:text-slate-400">Footwear</span>
+                                    <span class="col-span-2 text-right font-semibold tabular-nums text-[#0F172A] dark:text-white">18</span>
+                                    <span class="col-span-2 text-right text-emerald-600 dark:text-emerald-400">In Stock</span>
                                 </div>
                                 <div class="grid grid-cols-12 items-center px-4 py-3">
-                                    <span class="col-span-5 font-medium text-white">Canvas Tote Bag</span>
-                                    <span class="col-span-3 text-slate-400">Accessories</span>
-                                    <span class="col-span-2 text-right font-semibold tabular-nums text-amber-400">3</span>
-                                    <span class="col-span-2 text-right text-amber-400">Low Stock</span>
+                                    <span class="col-span-5 font-medium text-[#0F172A] dark:text-white">Canvas Tote Bag</span>
+                                    <span class="col-span-3 text-slate-500 dark:text-slate-400">Accessories</span>
+                                    <span class="col-span-2 text-right font-semibold tabular-nums text-amber-600 dark:text-amber-400">3</span>
+                                    <span class="col-span-2 text-right text-amber-600 dark:text-amber-400">Low Stock</span>
                                 </div>
                                 <div class="grid grid-cols-12 items-center px-4 py-3">
-                                    <span class="col-span-5 font-medium text-white">Wireless Mouse</span>
-                                    <span class="col-span-3 text-slate-400">Electronics</span>
-                                    <span class="col-span-2 text-right font-semibold tabular-nums text-white">26</span>
-                                    <span class="col-span-2 text-right text-emerald-400">In Stock</span>
+                                    <span class="col-span-5 font-medium text-[#0F172A] dark:text-white">Wireless Mouse</span>
+                                    <span class="col-span-3 text-slate-500 dark:text-slate-400">Electronics</span>
+                                    <span class="col-span-2 text-right font-semibold tabular-nums text-[#0F172A] dark:text-white">26</span>
+                                    <span class="col-span-2 text-right text-emerald-600 dark:text-emerald-400">In Stock</span>
                                 </div>
                             </div>
                         </div>
@@ -391,37 +400,37 @@
                     <div class="sf-reveal grid items-center gap-10 lg:grid-cols-12">
                         <div class="sf-preview-frame order-2 overflow-hidden p-5 lg:order-1 lg:col-span-7">
                             <div class="flex items-center justify-between pb-4">
-                                <p class="text-sm font-semibold text-white">Low-Stock Alerts</p>
-                                <span class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-400">Needs restock</span>
+                                <p class="text-sm font-semibold text-[#0F172A] dark:text-white">Low-Stock Alerts</p>
+                                <span class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-400">Needs restock</span>
                             </div>
                             <div class="space-y-2.5 text-xs">
                                 <div class="flex items-center justify-between rounded-xl border border-rose-500/20 bg-rose-500/8 px-4 py-3">
                                     <div>
-                                        <p class="font-semibold text-white">Ceramic Coffee Mug</p>
-                                        <p class="text-[11px] text-slate-400">SKU HME-015 · Minimum: 5</p>
+                                        <p class="font-semibold text-[#0F172A] dark:text-white">Ceramic Coffee Mug</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">SKU HME-015 · Minimum: 5</p>
                                     </div>
-                                    <span class="font-bold tabular-nums text-rose-400">0 / 5</span>
+                                    <span class="font-bold tabular-nums text-rose-600 dark:text-rose-400">0 / 5</span>
                                 </div>
                                 <div class="flex items-center justify-between rounded-xl border border-amber-500/20 bg-amber-500/8 px-4 py-3">
                                     <div>
-                                        <p class="font-semibold text-white">USB-C Fast Charger</p>
-                                        <p class="text-[11px] text-slate-400">SKU ELC-208 · Minimum: 10</p>
+                                        <p class="font-semibold text-[#0F172A] dark:text-white">USB-C Fast Charger</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">SKU ELC-208 · Minimum: 10</p>
                                     </div>
-                                    <span class="font-bold tabular-nums text-amber-400">4 / 10</span>
+                                    <span class="font-bold tabular-nums text-amber-700 dark:text-amber-400">4 / 10</span>
                                 </div>
                                 <div class="flex items-center justify-between rounded-xl border border-amber-500/20 bg-amber-500/8 px-4 py-3">
                                     <div>
-                                        <p class="font-semibold text-white">Canvas Tote Bag</p>
-                                        <p class="text-[11px] text-slate-400">SKU ACC-041 · Minimum: 6</p>
+                                        <p class="font-semibold text-[#0F172A] dark:text-white">Canvas Tote Bag</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">SKU ACC-041 · Minimum: 6</p>
                                     </div>
-                                    <span class="font-bold tabular-nums text-amber-400">3 / 6</span>
+                                    <span class="font-bold tabular-nums text-amber-700 dark:text-amber-400">3 / 6</span>
                                 </div>
                             </div>
                         </div>
                         <div class="order-1 lg:order-2 lg:col-span-5">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">02 · Alerts</span>
-                            <h3 class="mt-2 text-2xl font-bold tracking-tight text-white">Always know what's running low</h3>
-                            <p class="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">02 · Alerts</span>
+                            <h3 class="mt-2 text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">Always know what's running low</h3>
+                            <p class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
                                 Set a minimum stock threshold for every product. StockFlow highlights low-stock and out-of-stock items right on your dashboard and in your notification bell.
                             </p>
                         </div>
@@ -429,41 +438,41 @@
 
                     <div class="sf-reveal grid items-center gap-10 lg:grid-cols-12">
                         <div class="lg:col-span-5">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">03 · Movements</span>
-                            <h3 class="mt-2 text-2xl font-bold tracking-tight text-white">Every movement, clearly recorded</h3>
-                            <p class="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">03 · Movements</span>
+                            <h3 class="mt-2 text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">Every movement, clearly recorded</h3>
+                            <p class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
                                 Log stock coming in and going out in seconds. Every change updates your product quantity automatically, prevents negative stock, and saves a full before-and-after record.
                             </p>
                         </div>
                         <div class="sf-preview-frame overflow-hidden p-5 lg:col-span-7">
                             <div class="flex items-center justify-between pb-4">
-                                <p class="text-sm font-semibold text-white">Stock Movement Ledger</p>
+                                <p class="text-sm font-semibold text-[#0F172A] dark:text-white">Stock Movement Ledger</p>
                                 <div class="flex gap-1.5 text-[10px] font-semibold">
-                                    <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-emerald-400">IN · Entry</span>
-                                    <span class="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-rose-400">OUT · Exit</span>
+                                    <span class="rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-emerald-700 dark:text-emerald-400">IN · Entry</span>
+                                    <span class="rounded-full bg-rose-500/12 px-2.5 py-0.5 text-rose-700 dark:text-rose-400">OUT · Exit</span>
                                 </div>
                             </div>
-                            <div class="divide-y divide-white/8 rounded-xl border border-white/8 text-xs">
+                            <div class="divide-y divide-slate-200/70 rounded-xl border border-slate-200/80 text-xs dark:divide-white/8 dark:border-white/8">
                                 <div class="flex items-center justify-between px-4 py-3">
                                     <div>
-                                        <p class="font-medium text-white">Cotton Crew T-Shirt</p>
-                                        <p class="text-[11px] text-slate-400">Supplier restock · 22 → 42</p>
+                                        <p class="font-medium text-[#0F172A] dark:text-white">Cotton Crew T-Shirt</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Supplier restock · 22 → 42</p>
                                     </div>
-                                    <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-semibold tabular-nums text-emerald-400">+20 IN</span>
+                                    <span class="rounded-full bg-emerald-500/12 px-2.5 py-0.5 font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">+20 IN</span>
                                 </div>
                                 <div class="flex items-center justify-between px-4 py-3">
                                     <div>
-                                        <p class="font-medium text-white">USB-C Fast Charger</p>
-                                        <p class="text-[11px] text-slate-400">Counter sales · 10 → 4</p>
+                                        <p class="font-medium text-[#0F172A] dark:text-white">USB-C Fast Charger</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Counter sales · 10 → 4</p>
                                     </div>
-                                    <span class="rounded-full bg-rose-500/15 px-2.5 py-0.5 font-semibold tabular-nums text-rose-400">−6 OUT</span>
+                                    <span class="rounded-full bg-rose-500/12 px-2.5 py-0.5 font-semibold tabular-nums text-rose-700 dark:text-rose-400">−6 OUT</span>
                                 </div>
                                 <div class="flex items-center justify-between px-4 py-3">
                                     <div>
-                                        <p class="font-medium text-white">Wireless Mouse</p>
-                                        <p class="text-[11px] text-slate-400">New delivery · 14 → 26</p>
+                                        <p class="font-medium text-[#0F172A] dark:text-white">Wireless Mouse</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">New delivery · 14 → 26</p>
                                     </div>
-                                    <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-semibold tabular-nums text-emerald-400">+12 IN</span>
+                                    <span class="rounded-full bg-emerald-500/12 px-2.5 py-0.5 font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">+12 IN</span>
                                 </div>
                             </div>
                         </div>
@@ -472,14 +481,12 @@
             </div>
         </section>
 
-        {{-- ================================================================
-             SECTION 6 — HOW IT WORKS
-             ================================================================ --}}
-        <section id="how-it-works" class="bg-[#050507]">
+        {{-- SECTION 6 — HOW IT WORKS --}}
+        <section id="how-it-works" class="bg-slate-50/70 dark:bg-[#050507]">
             <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
                 <div class="sf-reveal max-w-2xl">
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#e7a5d0]">How it works</p>
-                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#811d5e] dark:text-[#e7a5d0]">How it works</p>
+                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl dark:text-white">
                         Getting organized takes just a few steps.
                     </h2>
                 </div>
@@ -487,24 +494,24 @@
                 <div class="mt-12 grid gap-6 md:grid-cols-3">
                     <div class="sf-land-card sf-reveal p-6">
                         <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#983275] to-[#811d5e] text-sm font-bold text-white">1</span>
-                        <h3 class="mt-5 text-base font-semibold text-white">Add your products</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                        <h3 class="mt-5 text-base font-semibold text-[#0F172A] dark:text-white">Add your products</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                             Enter your products, prices, quantities, and categories.
                         </p>
                     </div>
 
                     <div class="sf-land-card sf-reveal p-6">
                         <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#983275] to-[#811d5e] text-sm font-bold text-white">2</span>
-                        <h3 class="mt-5 text-base font-semibold text-white">Track your stock</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                        <h3 class="mt-5 text-base font-semibold text-[#0F172A] dark:text-white">Track your stock</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                             Record incoming and outgoing stock as your business operates.
                         </p>
                     </div>
 
                     <div class="sf-land-card sf-reveal p-6">
                         <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#983275] to-[#811d5e] text-sm font-bold text-white">3</span>
-                        <h3 class="mt-5 text-base font-semibold text-white">Stay in control</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                        <h3 class="mt-5 text-base font-semibold text-[#0F172A] dark:text-white">Stay in control</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                             Check your dashboard, monitor low-stock products, and keep everything organized.
                         </p>
                     </div>
@@ -512,14 +519,12 @@
             </div>
         </section>
 
-        {{-- ================================================================
-             SECTION 7 — WHO IS IT FOR?
-             ================================================================ --}}
-        <section class="bg-black">
+        {{-- SECTION 7 — WHO IS IT FOR? --}}
+        <section class="bg-[#FAFAFC] dark:bg-black">
             <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
                 <div class="sf-reveal max-w-2xl">
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#e7a5d0]">Built for real shops</p>
-                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#811d5e] dark:text-[#e7a5d0]">Built for real shops</p>
+                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl dark:text-white">
                         Small business. Big ambitions. Simple tools.
                     </h2>
                 </div>
@@ -537,23 +542,21 @@
 
                     @foreach ($audiences as $audience)
                         <div class="sf-land-card sf-reveal p-5">
-                            <i data-lucide="{{ $audience['icon'] }}" class="h-5 w-5 text-[#e7a5d0]"></i>
-                            <h3 class="mt-4 text-sm font-semibold text-white">{{ $audience['title'] }}</h3>
-                            <p class="mt-1.5 text-xs leading-relaxed text-slate-400">{{ $audience['desc'] }}</p>
+                            <i data-lucide="{{ $audience['icon'] }}" class="h-5 w-5 text-[#811d5e] dark:text-[#e7a5d0]"></i>
+                            <h3 class="mt-4 text-sm font-semibold text-[#0F172A] dark:text-white">{{ $audience['title'] }}</h3>
+                            <p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{{ $audience['desc'] }}</p>
                         </div>
                     @endforeach
                 </div>
             </div>
         </section>
 
-        {{-- ================================================================
-             SECTION 8 — PRICING
-             ================================================================ --}}
-        <section id="pricing" class="bg-[#050507]">
+        {{-- SECTION 8 — PRICING --}}
+        <section id="pricing" class="bg-slate-50/70 dark:bg-[#050507]">
             <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
                 <div class="sf-reveal max-w-2xl">
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#e7a5d0]">Pricing</p>
-                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#811d5e] dark:text-[#e7a5d0]">Pricing</p>
+                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl dark:text-white">
                         Start simple. Grow when you're ready.
                     </h2>
                 </div>
@@ -562,13 +565,13 @@
                     <div class="sf-land-card sf-reveal flex flex-col justify-between p-7">
                         <div>
                             <div class="flex items-center justify-between gap-3">
-                                <h3 class="text-xl font-bold text-white">FREE</h3>
-                                <span class="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-400">Available now</span>
+                                <h3 class="text-xl font-bold text-[#0F172A] dark:text-white">FREE</h3>
+                                <span class="rounded-full bg-emerald-500/12 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Available now</span>
                             </div>
-                            <p class="mt-3 text-sm text-slate-400">
+                            <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">
                                 Everything small businesses need to get organized right away.
                             </p>
-                            <ul class="mt-6 space-y-3 text-sm text-slate-300">
+                            <ul class="mt-6 space-y-3 text-sm text-slate-700 dark:text-slate-300">
                                 @foreach (['Product management', 'Categories', 'Stock IN/OUT tracking', 'Inventory dashboard', 'Low-stock alerts', 'Basic reports'] as $item)
                                     <li class="flex items-center gap-2.5">
                                         <i data-lucide="check-circle-2" class="h-4 w-4 shrink-0 text-emerald-500"></i>
@@ -587,16 +590,16 @@
                     <div class="sf-land-card sf-reveal flex flex-col justify-between p-7">
                         <div>
                             <div class="flex items-center justify-between gap-3">
-                                <h3 class="text-xl font-bold text-white">PRO</h3>
-                                <span class="rounded-full bg-amber-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-300">Coming Soon</span>
+                                <h3 class="text-xl font-bold text-[#0F172A] dark:text-white">PRO</h3>
+                                <span class="rounded-full bg-amber-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">Coming Soon</span>
                             </div>
-                            <p class="mt-3 text-sm text-slate-400">
+                            <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">
                                 Potential future features for larger operations and growing teams.
                             </p>
-                            <ul class="mt-6 space-y-3 text-sm text-slate-400">
+                            <ul class="mt-6 space-y-3 text-sm text-slate-600 dark:text-slate-400">
                                 @foreach (['Advanced analytics', 'Multiple warehouses', 'Team management', 'Advanced reporting', 'Advanced stock alerts'] as $item)
                                     <li class="flex items-center gap-2.5">
-                                        <i data-lucide="sparkles" class="h-4 w-4 shrink-0 text-[#e7a5d0]"></i>
+                                        <i data-lucide="sparkles" class="h-4 w-4 shrink-0 text-[#811d5e] dark:text-[#e7a5d0]"></i>
                                         <span>{{ $item }}</span>
                                     </li>
                                 @endforeach
@@ -612,14 +615,12 @@
             </div>
         </section>
 
-        {{-- ================================================================
-             SECTION 9 — FAQ
-             ================================================================ --}}
-        <section id="faq" class="bg-black">
+        {{-- SECTION 9 — FAQ --}}
+        <section id="faq" class="bg-[#FAFAFC] dark:bg-black">
             <div class="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
                 <div class="sf-reveal text-center">
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#e7a5d0]">FAQ</p>
-                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#811d5e] dark:text-[#e7a5d0]">FAQ</p>
+                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl dark:text-white">
                         Got questions? We've got answers.
                     </h2>
                 </div>
@@ -640,12 +641,12 @@
                     @foreach ($faqs as $faq)
                         <div class="sf-faq-item sf-land-card sf-reveal" data-open="false">
                             <button type="button" data-faq-toggle aria-expanded="false" class="flex w-full items-center justify-between gap-4 px-6 py-4 text-left cursor-pointer">
-                                <span class="text-sm font-semibold text-white">{{ $faq['q'] }}</span>
+                                <span class="text-sm font-semibold text-[#0F172A] dark:text-white">{{ $faq['q'] }}</span>
                                 <i data-lucide="plus" class="sf-faq-icon h-4 w-4 shrink-0 text-slate-400"></i>
                             </button>
                             <div class="sf-faq-content">
                                 <div class="sf-faq-inner">
-                                    <p class="px-6 pb-5 text-sm leading-relaxed text-slate-400">{{ $faq['a'] }}</p>
+                                    <p class="px-6 pb-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{{ $faq['a'] }}</p>
                                 </div>
                             </div>
                         </div>
@@ -654,15 +655,13 @@
             </div>
         </section>
 
-        {{-- ================================================================
-             SECTION 10 — FINAL CALL TO ACTION
-             ================================================================ --}}
-        <section class="relative overflow-hidden bg-[#050507] py-24 sm:py-28">
+        {{-- SECTION 10 — FINAL CTA --}}
+        <section class="relative overflow-hidden bg-slate-50/70 py-24 sm:py-28 dark:bg-[#050507]">
             <div class="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-                <h2 class="text-balance text-3xl font-bold tracking-tight text-white sm:text-5xl">
+                <h2 class="text-balance text-3xl font-bold tracking-tight text-[#0F172A] sm:text-5xl dark:text-white">
                     Take control of your inventory. Keep things simple.
                 </h2>
-                <p class="mx-auto mt-5 max-w-xl text-base text-slate-300">
+                <p class="mx-auto mt-5 max-w-xl text-base text-slate-600 dark:text-slate-300">
                     Start organizing your products and tracking your stock with a tool that makes sense for your business.
                 </p>
                 <div class="mt-8">
@@ -670,37 +669,34 @@
                         Get started for free
                     </a>
                 </div>
-                <p class="mt-4 text-xs text-slate-400">
+                <p class="mt-4 text-xs text-slate-500 dark:text-slate-400">
                     No complicated setup. Just a simpler way to manage your stock.
                 </p>
             </div>
         </section>
     </main>
 
-    {{-- ================================================================
-         SECTION 11 — FOOTER (dark only, NO theme switcher)
-         ================================================================ --}}
-    <footer class="border-t border-white/8 bg-black">
+    {{-- SECTION 11 — FOOTER --}}
+    <footer class="border-t border-slate-200/80 bg-[#FAFAFC] dark:border-white/8 dark:bg-black">
         <div class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
             <div class="max-w-xs">
-                <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
-                    <x-logo size="h-7 w-7" rounded="rounded-lg" />
-                    <span class="text-sm font-bold text-white">StockFlow</span>
+                <a href="{{ route('landing') }}" class="inline-flex items-center transition hover:opacity-90">
+                    <x-logo :size="28" text-class="text-sm font-semibold text-[#0F172A] dark:text-white" />
                 </a>
-                <p class="mt-2.5 text-xs leading-relaxed text-slate-400">
+                <p class="mt-2.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                     Simple inventory management for small and growing businesses.
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-6 text-xs font-medium text-slate-400">
-                <a href="#features" class="transition hover:text-white">Features</a>
-                <a href="#pricing" class="transition hover:text-white">Pricing</a>
-                <a href="{{ route('login') }}" class="transition hover:text-white">Login</a>
-                <a href="{{ route('register') }}" class="transition hover:text-white">Register</a>
+            <div class="flex flex-wrap items-center gap-6 text-xs font-medium text-slate-600 dark:text-slate-400">
+                <a href="#features" class="transition hover:text-[#0F172A] dark:hover:text-white">Features</a>
+                <a href="#pricing" class="transition hover:text-[#0F172A] dark:hover:text-white">Pricing</a>
+                <a href="{{ route('login') }}" class="transition hover:text-[#0F172A] dark:hover:text-white">Login</a>
+                <a href="{{ route('register') }}" class="transition hover:text-[#0F172A] dark:hover:text-white">Register</a>
             </div>
         </div>
 
-        <div class="border-t border-white/6 py-5 text-center text-xs text-slate-500">
+        <div class="border-t border-slate-200/70 py-5 text-center text-xs text-slate-500 dark:border-white/6">
             © {{ date('Y') }} StockFlow. All rights reserved.
         </div>
     </footer>

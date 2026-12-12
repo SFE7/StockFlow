@@ -18,6 +18,10 @@ function syncThemeButtons() {
     document.querySelectorAll('[data-theme-label]').forEach((el) => {
         el.textContent = isDark ? 'Dark' : 'Light';
     });
+    document.querySelectorAll('[data-theme-toggle-btn]').forEach((btn) => {
+        btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+        btn.setAttribute('title', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+    });
     document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
         const active = btn.getAttribute('data-theme-choice') === (isDark ? 'dark' : 'light');
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');

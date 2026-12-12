@@ -179,12 +179,13 @@
     }
 
     .sf-sidebar-collapsed #sf-sidebar-header {
+        flex-direction: column;
         justify-content: center;
-        padding-left: 0;
-        padding-right: 0;
+        gap: 0.5rem;
+        height: auto;
+        padding: 0.875rem 0;
     }
 
-    .sf-sidebar-collapsed .sf-sidebar-brand,
     .sf-sidebar-collapsed .sf-sidebar-label,
     .sf-sidebar-collapsed .sf-sidebar-plan-card,
     .sf-sidebar-collapsed .sf-sidebar-section-title,
@@ -236,50 +237,101 @@
 }
 
 /* =====================================================================
- * STOCKFLOW DARK-ONLY LANDING & AUTH STYLES
+ * STOCKFLOW LANDING & AUTH STYLES (DUAL THEME: LIGHT #FAFAFC / DARK #000000)
  * ===================================================================== */
 
 .sf-landing {
+    background-color: #fafafc;
+    color: #0f172a;
+    transition: background-color 220ms ease, color 220ms ease;
+}
+
+.dark .sf-landing {
     background-color: #000000;
     color: #f8fafc;
+}
+
+/* Only the active theme's background image is requested by the browser */
+.sf-hero-bg-img {
+    background-image: url('/assets/sock_bg_light.png');
+    background-image: image-set(
+        url('/assets/sock_bg_light.webp') type('image/webp'),
+        url('/assets/sock_bg_light.png') type('image/png')
+    );
+    background-size: cover;
+    background-position: 74% top;
+    background-repeat: no-repeat;
+}
+
+.dark .sf-hero-bg-img {
+    background-image: url('/assets/sock_bg.png');
+    background-image: image-set(
+        url('/assets/sock_bg.webp') type('image/webp'),
+        url('/assets/sock_bg.png') type('image/png')
+    );
 }
 
 /* Primary glowing pill button (#983275 -> #811d5e) */
 .sf-btn-glow {
     background: linear-gradient(135deg, #983275 0%, #811d5e 100%);
     color: #ffffff;
-    box-shadow: 0 0 28px rgba(152, 50, 117, 0.45), 0 8px 24px rgba(129, 29, 94, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    box-shadow: 0 0 22px rgba(152, 50, 117, 0.28), 0 8px 20px rgba(129, 29, 94, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.dark .sf-btn-glow {
+    box-shadow: 0 0 28px rgba(152, 50, 117, 0.45), 0 8px 24px rgba(129, 29, 94, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .sf-btn-glow:hover {
     transform: translateY(-1px);
     filter: brightness(1.08);
-    box-shadow: 0 0 36px rgba(152, 50, 117, 0.60), 0 12px 28px rgba(129, 29, 94, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    box-shadow: 0 0 34px rgba(152, 50, 117, 0.48), 0 12px 26px rgba(129, 29, 94, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
-/* Quiet secondary dark pill */
+/* Quiet secondary pill */
 .sf-btn-quiet {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #f1f5f9;
+    background: rgba(15, 23, 42, 0.05);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    color: #0f172a;
     transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
 .sf-btn-quiet:hover {
+    background: rgba(15, 23, 42, 0.09);
+    border-color: rgba(15, 23, 42, 0.20);
+}
+
+.dark .sf-btn-quiet {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f1f5f9;
+}
+
+.dark .sf-btn-quiet:hover {
     background: rgba(255, 255, 255, 0.11);
     border-color: rgba(255, 255, 255, 0.24);
 }
 
-/* Bottom fade only so sock_bg.png dissolves into #000000 with zero hard edge */
+/* Bottom fade only so beam image dissolves cleanly into page color */
 .sf-hero-bg-fade {
+    background: linear-gradient(180deg, transparent 58%, rgba(250, 250, 252, 0.72) 82%, #fafafc 100%);
+}
+
+.dark .sf-hero-bg-fade {
     background: linear-gradient(180deg, transparent 58%, rgba(0, 0, 0, 0.65) 82%, #000000 100%);
 }
 
-/* Dashboard Preview Glowing Top Frame */
+/* Dashboard Preview Frame */
 .sf-preview-frame {
     position: relative;
     border-radius: 20px;
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+}
+
+.dark .sf-preview-frame {
     border: 1px solid rgba(255, 255, 255, 0.10);
     background: rgba(11, 11, 16, 0.94);
     box-shadow: 0 -8px 48px rgba(152, 50, 117, 0.22), 0 32px 90px rgba(0, 0, 0, 0.85);
@@ -292,35 +344,60 @@
     left: 20%;
     right: 10%;
     height: 1px;
-    background: linear-gradient(90deg, transparent 0%, rgba(152, 50, 117, 0.85) 55%, rgba(255, 255, 255, 0.9) 70%, rgba(129, 29, 94, 0.65) 85%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(152, 50, 117, 0.45) 55%, rgba(129, 29, 94, 0.35) 85%, transparent 100%);
     pointer-events: none;
+}
+
+.dark .sf-preview-frame::before {
+    background: linear-gradient(90deg, transparent 0%, rgba(152, 50, 117, 0.85) 55%, rgba(255, 255, 255, 0.9) 70%, rgba(129, 29, 94, 0.65) 85%, transparent 100%);
 }
 
 /* Landing Surface Card */
 .sf-land-card {
-    background: rgba(14, 14, 19, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 20px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
-    transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+    transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease, background-color 220ms ease;
 }
 
 .sf-land-card:hover {
+    border-color: rgba(152, 50, 117, 0.32);
+}
+
+.dark .sf-land-card {
+    background: rgba(14, 14, 19, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+
+.dark .sf-land-card:hover {
     border-color: rgba(152, 50, 117, 0.42);
 }
 
 /* Floating Slogan Card */
 .sf-slogan-card {
-    background: rgba(14, 12, 20, 0.78);
-    border: 1px solid rgba(152, 50, 117, 0.36);
-    box-shadow: 0 0 36px rgba(152, 50, 117, 0.22), 0 16px 40px rgba(0, 0, 0, 0.60);
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(152, 50, 117, 0.25);
+    box-shadow: 0 14px 40px rgba(152, 50, 117, 0.12);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+    transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease, background-color 220ms ease;
 }
 
 .sf-slogan-card:hover {
     transform: translateY(-3px);
+    border-color: rgba(152, 50, 117, 0.50);
+    box-shadow: 0 18px 46px rgba(152, 50, 117, 0.22);
+}
+
+.dark .sf-slogan-card {
+    background: rgba(14, 12, 20, 0.78);
+    border: 1px solid rgba(152, 50, 117, 0.36);
+    box-shadow: 0 0 36px rgba(152, 50, 117, 0.22), 0 16px 40px rgba(0, 0, 0, 0.60);
+}
+
+.dark .sf-slogan-card:hover {
     border-color: rgba(215, 110, 178, 0.65);
     box-shadow: 0 0 44px rgba(152, 50, 117, 0.38), 0 20px 44px rgba(0, 0, 0, 0.70);
 }

@@ -47,12 +47,8 @@
 >
     {{-- Brand --}}
     <div id="sf-sidebar-header" class="flex h-16 items-center justify-between gap-3 border-b border-slate-200/70 px-4 dark:border-white/10">
-        <a href="{{ route('dashboard') }}" class="sf-sidebar-brand flex items-center gap-3 overflow-hidden">
-            <x-logo size="h-9 w-9" rounded="rounded-xl" />
-            <div class="sf-sidebar-label min-w-0">
-                <span class="block truncate text-base font-bold tracking-tight text-slate-900 dark:text-white">StockFlow</span>
-                <span class="block text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">Inventory OS</span>
-            </div>
+        <a href="{{ route('dashboard') }}" class="sf-sidebar-brand flex items-center overflow-hidden">
+            <x-logo :size="36" :show-text="true" text-class="sf-sidebar-label truncate text-base font-semibold tracking-tight text-slate-900 dark:text-white" />
         </a>
 
         <button
