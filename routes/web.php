@@ -11,6 +11,9 @@ use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
+// Public marketing landing page
+Route::view('/', 'landing')->name('landing');
+
 // Public authentication routes
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
@@ -29,7 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
     // Dashboard
-    Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     // Products & Inventory
     Route::get('api/products/search', [ProductController::class, 'search'])->name('products.search');

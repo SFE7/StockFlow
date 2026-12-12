@@ -416,6 +416,47 @@ function initDashboardCharts() {
     window.addEventListener('stockflow:theme-changed', buildCharts);
 }
 
+function initFaqAccordion() {
+    document.querySelectorAll('[data-faq-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const item = btn.closest('.sf-faq-item');
+            if (!item) return;
+            const isOpen = item.getAttribute('data-open') === 'true';
+
+            document.querySelectorAll('.sf-faq-item').forEach((other) => {
+                other.setAttribute('data-open', 'false');
+                other.querySelector('[data-faq-toggle]')?.setAttribute('aria-expanded', 'false');
+            });
+
+            if (!isOpen) {
+                item.setAttribute('data-open', 'true');
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        });
+    });
+}
+
+function initScrollReveal() {
+    const items = document.querySelectorAll('.sf-reveal');
+    if (!items.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+        items.forEach((el) => el.classList.add('is-visible'));
+        return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    items.forEach((el) => observer.observe(el));
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initIcons();
     syncThemeButtons();
@@ -426,4 +467,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initModals();
     initToasts();
     initDashboardCharts();
+    initFaqAccordion();
+    initScrollReveal();
 });
