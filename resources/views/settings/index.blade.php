@@ -151,6 +151,18 @@
                     </x-button>
                 </div>
             </section>
+
+            <section class="sf-card p-6">
+                <h3 class="text-base font-semibold text-slate-900 dark:text-white">{{ __('app.onboarding.replay_heading') }}</h3>
+                <p class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{{ __('app.onboarding.replay_sub') }}</p>
+                <form method="POST" action="{{ route('onboarding.replay') }}" class="mt-4">
+                    @csrf
+                    <x-button type="submit" variant="secondary" class="w-full">
+                        <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+                        <span>{{ __('app.onboarding.replay_btn') }}</span>
+                    </x-button>
+                </form>
+            </section>
         </div>
     </div>
 @endsection

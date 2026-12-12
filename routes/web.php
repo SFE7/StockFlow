@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
@@ -68,4 +69,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('settings/profile/avatar', [SettingsController::class, 'removeAvatar'])->name('settings.profile.avatar.remove');
     Route::put('settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
     Route::get('subscription', [SubscriptionController::class, 'index'])->name('subscription.index');
+
+    // First-login Onboarding
+    Route::post('onboarding/progress', [OnboardingController::class, 'updateProgress'])->name('onboarding.progress');
+    Route::post('onboarding/replay', [OnboardingController::class, 'replay'])->name('onboarding.replay');
 });

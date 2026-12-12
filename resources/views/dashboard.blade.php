@@ -14,7 +14,7 @@
                 <i data-lucide="arrow-left-right" class="h-4 w-4"></i>
                 <span>{{ __('app.nav.stock_movements') }}</span>
             </x-button>
-            <x-button variant="primary" size="sm" :href="route('products.create')">
+            <x-button variant="primary" size="sm" :href="route('products.create')" data-tour="add-product">
                 <i data-lucide="plus" class="h-4 w-4"></i>
                 <span>{{ __('app.dashboard.add_product') }}</span>
             </x-button>
@@ -102,7 +102,7 @@
 
     {{-- Analytics Charts --}}
     <section class="mt-6 grid gap-6 lg:grid-cols-12">
-        <div class="sf-card p-5 lg:col-span-5">
+        <div class="sf-card p-5 lg:col-span-5" data-tour="stock-chart">
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-semibold text-slate-900 dark:text-white">{{ __('app.dashboard.distribution_title') }}</h2>
@@ -225,7 +225,7 @@
             </div>
         </div>
 
-        <div class="sf-card overflow-hidden lg:col-span-5">
+        <div class="sf-card overflow-hidden lg:col-span-5" data-tour="low-stock-alerts">
             <div class="flex items-center justify-between border-b border-slate-200/70 px-5 py-4 dark:border-white/10">
                 <div>
                     <h2 class="text-base font-semibold text-slate-900 dark:text-white">{{ __('app.dashboard.low_stock_alerts') }}</h2>
@@ -262,4 +262,6 @@
             </div>
         </div>
     </section>
+
+    <x-onboarding />
 @endsection

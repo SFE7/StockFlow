@@ -9,7 +9,7 @@
         data-dropdown-toggle="sf-notifications-menu"
         aria-expanded="false"
         aria-label="{{ __('app.notifications.title') }}"
-        class="sf-glass relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white cursor-pointer"
+        class="sf-topbar-pill relative flex h-10 w-10 items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white cursor-pointer"
     >
         <i data-lucide="bell" class="h-4.5 w-4.5"></i>
         @if ($unreadCount > 0)

@@ -42,7 +42,7 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen overflow-x-hidden antialiased">
+<body class="min-h-screen antialiased">
     {{-- Light Theme Subtle Wash --}}
     <div class="sf-light-wash" aria-hidden="true"></div>
 
@@ -59,6 +59,7 @@
         <x-sidebar />
 
         <div id="sf-main-shell" class="min-h-screen transition-all duration-200 lg:ps-68">
+            <div class="sf-topbar-fade" aria-hidden="true"></div>
             <x-topbar
                 :title="$__env->yieldContent('page_title', __('app.nav.dashboard'))"
                 :breadcrumbs="$breadcrumbs ?? []"

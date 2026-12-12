@@ -18,7 +18,7 @@
         'en' => 'EN',
     ];
     $btnClass = $variant === 'app'
-        ? 'sf-glass flex h-10 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white cursor-pointer'
+        ? 'sf-topbar-pill flex h-10 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white cursor-pointer'
         : 'sf-btn-quiet flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold cursor-pointer';
     $menuClass = $variant === 'app'
         ? 'sf-glass-strong absolute end-0 top-12 z-50 hidden w-40 overflow-hidden rounded-2xl p-1.5'

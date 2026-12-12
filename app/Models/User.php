@@ -18,6 +18,12 @@ class User extends Authenticatable
 
     public const ROLE_ADMIN = 'ADMIN';
 
+    public const ONBOARDING_INTRO = 'intro';
+
+    public const ONBOARDING_TOUR = 'tour';
+
+    public const ONBOARDING_COMPLETED = 'completed';
+
     /**
      * The attributes that are mass assignable.
      * Note: `role` is intentionally excluded from $fillable to prevent privilege escalation.

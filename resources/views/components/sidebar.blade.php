@@ -11,24 +11,28 @@
             'route' => 'products.index',
             'active' => request()->routeIs('products.*'),
             'icon' => 'package',
+            'tour' => 'inventory',
         ],
         [
             'label' => __('app.nav.categories'),
             'route' => 'categories.index',
             'active' => request()->routeIs('categories.*'),
             'icon' => 'folder-tree',
+            'tour' => 'categories',
         ],
         [
             'label' => __('app.nav.stock_movements'),
             'route' => 'movements.index',
             'active' => request()->routeIs('movements.*'),
             'icon' => 'arrow-left-right',
+            'tour' => 'stock-movements',
         ],
         [
             'label' => __('app.nav.reports'),
             'route' => 'reports.index',
             'active' => request()->routeIs('reports.*'),
             'icon' => 'bar-chart-3',
+            'tour' => 'reports',
         ],
         [
             'label' => __('app.nav.settings'),
@@ -81,6 +85,7 @@
         @foreach ($navItems as $item)
             <a
                 href="{{ route($item['route']) }}"
+                @if (!empty($item['tour'])) data-tour="{{ $item['tour'] }}" @endif
                 class="sf-sidebar-link group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $item['active']
                     ? 'bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950'
                     : 'text-slate-600 hover:bg-slate-900/5 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/8 dark:hover:text-white' }}"

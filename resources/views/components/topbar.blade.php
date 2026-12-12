@@ -11,7 +11,7 @@
 @endphp
 
 <header class="sticky top-0 z-30 px-4 pt-3 sm:px-6 lg:px-8">
-    <div class="sf-glass flex h-15 items-center justify-between gap-3 rounded-2xl px-3.5 sm:px-5">
+    <div class="sf-topbar flex h-15 items-center justify-between gap-3 px-3.5 sm:px-5">
         <div class="flex min-w-0 items-center gap-3">
             <button
                 id="sf-mobile-menu-btn"
@@ -42,7 +42,7 @@
         </div>
 
         {{-- Global product search --}}
-        <div id="sf-global-search-wrapper" class="relative hidden max-w-md flex-1 md:block">
+        <div id="sf-global-search-wrapper" data-tour="search" class="relative hidden max-w-md flex-1 md:block">
             <div class="relative">
                 <i data-lucide="search" class="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
                 <input
@@ -51,7 +51,7 @@
                     data-search-url="{{ route('products.search') }}"
                     placeholder="{{ __('app.nav.search_placeholder') }}"
                     autocomplete="off"
-                    class="w-full rounded-xl border border-slate-200/80 bg-white/65 py-2 ps-10 pe-4 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-slate-400 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-white/25 dark:focus:bg-white/10"
+                    class="sf-topbar-pill w-full rounded-full py-2 ps-10 pe-4 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-400"
                 >
             </div>
             <div
@@ -62,19 +62,21 @@
 
         {{-- Language, Theme, Notifications, User menu --}}
         <div class="flex items-center gap-2">
-            <x-lang-switcher variant="app" />
+            <div class="flex items-center gap-2" data-tour="controls">
+                <x-lang-switcher variant="app" />
 
-            <button
-                type="button"
-                data-theme-toggle-btn
-                onclick="window.toggleStockFlowTheme()"
-                class="sf-glass flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white cursor-pointer"
-                aria-label="{{ __('app.theme.toggle') }}"
-                title="{{ __('app.theme.toggle') }}"
-            >
-                <i data-lucide="moon" class="h-4.5 w-4.5 dark:hidden"></i>
-                <i data-lucide="sun" class="hidden h-4.5 w-4.5 dark:block"></i>
-            </button>
+                <button
+                    type="button"
+                    data-theme-toggle-btn
+                    onclick="window.toggleStockFlowTheme()"
+                    class="sf-topbar-pill flex h-10 w-10 items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white cursor-pointer"
+                    aria-label="{{ __('app.theme.toggle') }}"
+                    title="{{ __('app.theme.toggle') }}"
+                >
+                    <i data-lucide="moon" class="h-4.5 w-4.5 dark:hidden"></i>
+                    <i data-lucide="sun" class="hidden h-4.5 w-4.5 dark:block"></i>
+                </button>
+            </div>
 
             <x-notification-panel :notifications="$notifications" :unread-count="$unreadCount" />
 
@@ -83,7 +85,7 @@
                     type="button"
                     data-dropdown-toggle="sf-user-menu"
                     aria-expanded="false"
-                    class="sf-glass flex items-center gap-2.5 rounded-xl py-1.5 ps-1.5 pe-2.5 transition hover:border-slate-300 dark:hover:border-white/20 cursor-pointer"
+                    class="sf-topbar-pill flex items-center gap-2.5 rounded-full py-1.5 ps-1.5 pe-3 cursor-pointer"
                 >
                     @if ($user && $user->avatarUrl())
                         <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="h-7 w-7 rounded-lg object-cover">

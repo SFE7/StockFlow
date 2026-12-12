@@ -69,12 +69,14 @@ class AuthController extends Controller
             'email' => Str::lower($validated['email']),
             'password' => $validated['password'],
         ]);
-        // Explicitly enforce default role; never trust request input for role.
+        // Explicitly enforce default role & first-login onboarding for new accounts.
         $user->role = User::ROLE_USER;
         $cookieLocale = $request->cookie(SetLocale::COOKIE_NAME);
         $user->locale = in_array($cookieLocale, SetLocale::SUPPORTED, true)
             ? $cookieLocale
             : SetLocale::DEFAULT_LOCALE;
+        $user->onboarding_stage = User::ONBOARDING_INTRO;
+        $user->onboarding_step = 0;
         $user->save();
 
         Auth::login($user);

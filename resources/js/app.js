@@ -479,6 +479,260 @@ function initPasswordToggles() {
     });
 }
 
+function initOnboarding() {
+    const root = document.getElementById('sf-onboarding-root');
+    if (!root) return;
+
+    const config = JSON.parse(root.dataset.onboarding || '{}');
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const introOverlay = document.getElementById('sf-intro-overlay');
+    const introNextBtn = document.getElementById('sf-intro-next');
+    const tourLayer = document.getElementById('sf-tour-layer');
+
+    const curtainTop = document.getElementById('sf-tour-curtain-top');
+    const curtainBottom = document.getElementById('sf-tour-curtain-bottom');
+    const curtainLeft = document.getElementById('sf-tour-curtain-left');
+    const curtainRight = document.getElementById('sf-tour-curtain-right');
+    const ring = document.getElementById('sf-tour-ring');
+    const tooltip = document.getElementById('sf-tour-tooltip');
+    const titleEl = document.getElementById('sf-tour-title');
+    const descEl = document.getElementById('sf-tour-desc');
+    const progressEl = document.getElementById('sf-tour-progress');
+    const backBtn = document.getElementById('sf-tour-back');
+    const nextBtn = document.getElementById('sf-tour-next');
+    const skipBtn = document.getElementById('sf-tour-skip');
+
+    let stage = config.stage || 'completed';
+    let step = Number(config.step || 0);
+    let introBusy = false;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function saveProgress(nextStage, nextStep) {
+        if (!config.progressUrl) return;
+        fetch(config.progressUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': csrf,
+            },
+            body: JSON.stringify({ stage: nextStage, step: nextStep }),
+        }).catch(() => {});
+    }
+
+    function setMobileDrawer(open) {
+        if (window.innerWidth >= 1024) return;
+        const sidebar = document.getElementById('sf-sidebar');
+        const backdrop = document.getElementById('sf-sidebar-backdrop');
+        if (!sidebar) return;
+        if (open) {
+            sidebar.classList.remove('-translate-x-full', 'rtl:translate-x-full');
+            backdrop?.classList.remove('hidden');
+        } else {
+            sidebar.classList.add('-translate-x-full', 'rtl:translate-x-full');
+            backdrop?.classList.add('hidden');
+        }
+    }
+
+    // PART 1: Three-Card Intro (cannot be skipped)
+    function applyIntroState(targetStep) {
+        root.querySelectorAll('[data-intro-card]').forEach((card) => {
+            const idx = Number(card.getAttribute('data-intro-card'));
+            card.classList.toggle('sf-intro-hidden', idx > targetStep);
+        });
+        root.querySelectorAll('[data-intro-arrow]').forEach((arrow) => {
+            const idx = Number(arrow.getAttribute('data-intro-arrow'));
+            arrow.classList.toggle('is-drawn', idx < targetStep);
+        });
+        if (introNextBtn) {
+            introNextBtn.textContent = targetStep >= 2 ? config.labels.startTour : config.labels.next;
+        }
+    }
+
+    if (stage === 'intro') {
+        applyIntroState(Math.min(Math.max(step, 0), 2));
+    }
+
+    introNextBtn?.addEventListener('click', () => {
+        if (introBusy) return;
+        if (step < 2) {
+            introBusy = true;
+            const arrow = root.querySelector(`[data-intro-arrow="${step}"]`);
+            const nextCardIdx = step + 1;
+            arrow?.classList.add('is-drawn');
+
+            setTimeout(() => {
+                step = nextCardIdx;
+                applyIntroState(step);
+                saveProgress('intro', step);
+                introBusy = false;
+            }, reducedMotion ? 10 : 480);
+            return;
+        }
+
+        // Transition to Part 2 Guided Tour
+        stage = 'tour';
+        step = 0;
+        saveProgress('tour', 0);
+        introOverlay?.classList.add('hidden');
+        tourLayer?.classList.remove('hidden');
+        renderTourStep(0);
+    });
+
+    // PART 2: Guided Tour
+    function getAvailableSteps() {
+        return (config.steps || []).filter((s) => {
+            if (s.sidebar) return true;
+            const el = document.querySelector(`[data-tour="${s.target}"]`);
+            return el && el.offsetParent !== null;
+        });
+    }
+
+    function positionTour() {
+        if (stage !== 'tour') return;
+        const steps = getAvailableSteps();
+        const current = steps[step];
+        if (!current) return;
+
+        const targetEl = document.querySelector(`[data-tour="${current.target}"]`);
+        if (!targetEl) return;
+
+        const rect = targetEl.getBoundingClientRect();
+        const pad = 6;
+        const top = Math.max(0, rect.top - pad);
+        const left = Math.max(0, rect.left - pad);
+        const right = Math.min(window.innerWidth, rect.right + pad);
+        const bottom = Math.min(window.innerHeight, rect.bottom + pad);
+        const width = Math.max(0, right - left);
+        const height = Math.max(0, bottom - top);
+
+        curtainTop.style.top = '0px';
+        curtainTop.style.left = '0px';
+        curtainTop.style.width = '100vw';
+        curtainTop.style.height = `${top}px`;
+
+        curtainBottom.style.top = `${bottom}px`;
+        curtainBottom.style.left = '0px';
+        curtainBottom.style.width = '100vw';
+        curtainBottom.style.height = `${Math.max(0, window.innerHeight - bottom)}px`;
+
+        curtainLeft.style.top = `${top}px`;
+        curtainLeft.style.left = '0px';
+        curtainLeft.style.width = `${left}px`;
+        curtainLeft.style.height = `${height}px`;
+
+        curtainRight.style.top = `${top}px`;
+        curtainRight.style.left = `${right}px`;
+        curtainRight.style.width = `${Math.max(0, window.innerWidth - right)}px`;
+        curtainRight.style.height = `${height}px`;
+
+        ring.style.top = `${top}px`;
+        ring.style.left = `${left}px`;
+        ring.style.width = `${width}px`;
+        ring.style.height = `${height}px`;
+
+        if (window.innerWidth >= 768 && tooltip) {
+            const ttWidth = 320;
+            const ttHeight = tooltip.offsetHeight || 180;
+            const gap = 14;
+            let ttLeft = left;
+            let ttTop = bottom + gap;
+
+            if (current.sidebar) {
+                const isRtl = document.documentElement.dir === 'rtl';
+                ttLeft = isRtl ? Math.max(12, left - ttWidth - gap) : Math.min(window.innerWidth - ttWidth - 12, right + gap);
+                ttTop = Math.min(window.innerHeight - ttHeight - 12, Math.max(12, top));
+            } else {
+                if (ttTop + ttHeight > window.innerHeight - 12) {
+                    ttTop = Math.max(12, top - ttHeight - gap);
+                }
+                ttLeft = Math.min(window.innerWidth - ttWidth - 12, Math.max(12, left));
+            }
+
+            tooltip.style.top = `${ttTop}px`;
+            tooltip.style.left = `${ttLeft}px`;
+        }
+    }
+
+    function renderTourStep(index) {
+        const steps = getAvailableSteps();
+        if (!steps.length) {
+            finishTour();
+            return;
+        }
+        step = Math.min(Math.max(index, 0), steps.length - 1);
+        const current = steps[step];
+
+        setMobileDrawer(Boolean(current.sidebar));
+
+        const targetEl = document.querySelector(`[data-tour="${current.target}"]`);
+        if (targetEl && !current.sidebar) {
+            targetEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+        }
+
+        titleEl.textContent = current.title;
+        descEl.textContent = current.desc;
+        progressEl.textContent = `${step + 1} / ${steps.length}`;
+        backBtn.classList.toggle('hidden', step === 0);
+        nextBtn.textContent = step === steps.length - 1 ? config.labels.finish : config.labels.next;
+
+        saveProgress('tour', step);
+
+        // Wait a frame for drawer/scroll layout, then glide spotlight
+        requestAnimationFrame(() => {
+            setTimeout(positionTour, current.sidebar && window.innerWidth < 1024 ? 220 : 60);
+        });
+    }
+
+    function finishTour() {
+        stage = 'completed';
+        setMobileDrawer(false);
+        tourLayer?.classList.add('hidden');
+        saveProgress('completed', 0);
+    }
+
+    if (stage === 'tour') {
+        renderTourStep(step);
+    }
+
+    backBtn?.addEventListener('click', () => {
+        if (step > 0) renderTourStep(step - 1);
+    });
+
+    nextBtn?.addEventListener('click', () => {
+        const steps = getAvailableSteps();
+        if (step < steps.length - 1) {
+            renderTourStep(step + 1);
+        } else {
+            finishTour();
+        }
+    });
+
+    skipBtn?.addEventListener('click', finishTour);
+
+    window.addEventListener('resize', positionTour);
+    window.addEventListener('scroll', positionTour, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+        if (stage === 'intro') {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+            }
+            return;
+        }
+        if (stage !== 'tour') return;
+
+        const isRtl = document.documentElement.dir === 'rtl';
+        if (e.key === 'Escape') {
+            finishTour();
+        } else if (e.key === 'ArrowRight') {
+            isRtl ? (step > 0 && renderTourStep(step - 1)) : nextBtn?.click();
+        } else if (e.key === 'ArrowLeft') {
+            isRtl ? nextBtn?.click() : (step > 0 && renderTourStep(step - 1));
+        }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initIcons();
     syncThemeButtons();
@@ -492,4 +746,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initFaqAccordion();
     initScrollReveal();
     initPasswordToggles();
+    initOnboarding();
 });
