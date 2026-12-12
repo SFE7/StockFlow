@@ -178,10 +178,22 @@
         padding-left: 80px;
     }
 
+    .sf-sidebar-collapsed #sf-sidebar-header {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .sf-sidebar-collapsed .sf-sidebar-brand,
     .sf-sidebar-collapsed .sf-sidebar-label,
     .sf-sidebar-collapsed .sf-sidebar-plan-card,
-    .sf-sidebar-collapsed .sf-sidebar-section-title {
+    .sf-sidebar-collapsed .sf-sidebar-section-title,
+    .sf-sidebar-collapsed .sf-icon-collapse {
         display: none;
+    }
+
+    .sf-sidebar-collapsed .sf-icon-expand {
+        display: block;
     }
 
     .sf-sidebar-collapsed .sf-sidebar-link {

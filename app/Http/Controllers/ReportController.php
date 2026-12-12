@@ -22,9 +22,11 @@ class ReportController extends Controller
             ->first();
 
         $categoryBreakdown = Category::query()
-            ->withCount('products')
+            ->select(['categories.id', 'categories.name'])
             ->leftJoin('products', 'categories.id', '=', 'products.category_id')
-            ->selectRaw('categories.id, categories.name, COALESCE(SUM(products.quantity), 0) as total_units, COALESCE(SUM(products.quantity * products.price), 0) as total_value')
+            ->selectRaw('COUNT(products.id) as products_count')
+            ->selectRaw('COALESCE(SUM(products.quantity), 0) as total_units')
+            ->selectRaw('COALESCE(SUM(products.quantity * products.price), 0) as total_value')
             ->groupBy('categories.id', 'categories.name')
             ->orderByDesc('total_value')
             ->get();

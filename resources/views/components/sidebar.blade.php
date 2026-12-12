@@ -46,8 +46,8 @@
     class="sf-glass fixed inset-y-0 left-0 z-40 flex w-68 -translate-x-full flex-col border-y-0 border-l-0 transition-all duration-200 lg:translate-x-0"
 >
     {{-- Brand --}}
-    <div class="flex h-16 items-center justify-between gap-3 border-b border-slate-200/70 px-4 dark:border-white/10">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 overflow-hidden">
+    <div id="sf-sidebar-header" class="flex h-16 items-center justify-between gap-3 border-b border-slate-200/70 px-4 dark:border-white/10">
+        <a href="{{ route('dashboard') }}" class="sf-sidebar-brand flex items-center gap-3 overflow-hidden">
             <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950">
                 <i data-lucide="layers" class="h-4.5 w-4.5"></i>
             </div>
@@ -60,11 +60,12 @@
         <button
             id="sf-sidebar-collapse-btn"
             type="button"
-            class="hidden h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-900/5 hover:text-slate-900 lg:flex dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white cursor-pointer"
+            class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-900/5 hover:text-slate-900 lg:flex dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white cursor-pointer"
             aria-label="Toggle sidebar"
             title="Collapse / expand sidebar"
         >
-            <i data-lucide="panel-left-close" class="h-4 w-4"></i>
+            <i data-lucide="panel-left-close" class="sf-icon-collapse h-4.5 w-4.5"></i>
+            <i data-lucide="panel-left-open" class="sf-icon-expand hidden h-4.5 w-4.5"></i>
         </button>
 
         <button
