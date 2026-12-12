@@ -5,12 +5,22 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class InventoryWorkflowTest extends TestCase
 {
     use RefreshDatabase;
+
+    private User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->user = User::factory()->create();
+        $this->actingAs($this->user);
+    }
 
     public function test_products_can_be_created_searched_filtered_updated_and_deleted(): void
     {
@@ -25,15 +35,21 @@ class InventoryWorkflowTest extends TestCase
 
         $product = Product::where('sku', 'LAMP-01')->firstOrFail();
         $this->assertSame(0, $product->quantity);
+        $this->assertSame($this->user->id, $product->user_id);
         $this->assertDatabaseHas('products', [
             'sku' => 'LAMP-01',
+            'user_id' => $this->user->id,
             'category_id' => $product->category_id,
         ]);
 
         Product::create([
+            'user_id' => $this->user->id,
             'name' => 'Cable',
             'sku' => 'CABLE-01',
-            'category_id' => Category::firstOrCreate(['name' => 'Accessories'])->id,
+            'category_id' => Category::firstOrCreate([
+                'user_id' => $this->user->id,
+                'name' => 'Accessories',
+            ])->id,
             'price' => 3.25,
         ]);
 
@@ -77,6 +93,7 @@ class InventoryWorkflowTest extends TestCase
         $this->assertSame(6, $product->fresh()->quantity);
         $this->assertDatabaseCount('stock_movements', 2);
         $this->assertDatabaseHas('stock_movements', [
+            'user_id' => $this->user->id,
             'product_id' => $product->id,
             'type' => StockMovement::TYPE_ENTRY,
             'quantity' => 10,
@@ -84,6 +101,7 @@ class InventoryWorkflowTest extends TestCase
             'quantity_after' => 10,
         ]);
         $this->assertDatabaseHas('stock_movements', [
+            'user_id' => $this->user->id,
             'product_id' => $product->id,
             'type' => StockMovement::TYPE_EXIT,
             'quantity' => 4,
@@ -150,9 +168,13 @@ class InventoryWorkflowTest extends TestCase
 
     private function createProduct(array $overrides = []): Product
     {
-        $category = Category::firstOrCreate(['name' => 'General']);
+        $category = Category::firstOrCreate([
+            'user_id' => $this->user->id,
+            'name' => 'General',
+        ]);
 
         return Product::create(array_merge([
+            'user_id' => $this->user->id,
             'name' => 'Inventory Item',
             'sku' => 'ITEM-'.uniqid(),
             'category_id' => $category->id,

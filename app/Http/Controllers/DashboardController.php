@@ -2,22 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
-use App\Models\StockMovement;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(Request $request): View
     {
-        $totals = Product::query()
+        $user = $request->user();
+
+        $totals = $user->products()
             ->selectRaw('COUNT(*) as total_products')
             ->selectRaw('COALESCE(SUM(quantity), 0) as total_stock_units')
             ->selectRaw('COALESCE(SUM(quantity * price), 0) as inventory_value')
             ->first();
 
-        $lowStockProducts = Product::query()
+        $lowStockProducts = $user->products()
             ->with('category')
             ->whereColumn('quantity', '<=', 'min_stock')
             ->orderBy('quantity')
@@ -25,24 +26,24 @@ class DashboardController extends Controller
             ->limit(8)
             ->get();
 
-        $lowStockCount = Product::query()
+        $lowStockCount = $user->products()
             ->whereColumn('quantity', '<=', 'min_stock')
             ->count();
 
-        $outOfStockCount = Product::query()
+        $outOfStockCount = $user->products()
             ->where('quantity', '<=', 0)
             ->count();
 
-        $lowStockOnlyCount = Product::query()
+        $lowStockOnlyCount = $user->products()
             ->where('quantity', '>', 0)
             ->whereColumn('quantity', '<=', 'min_stock')
             ->count();
 
-        $inStockCount = Product::query()
+        $inStockCount = $user->products()
             ->whereColumn('quantity', '>', 'min_stock')
             ->count();
 
-        $recentMovements = StockMovement::query()
+        $recentMovements = $user->stockMovements()
             ->with('product.category')
             ->latest()
             ->limit(8)
@@ -51,7 +52,7 @@ class DashboardController extends Controller
         $days = collect(range(13, 0))->map(fn (int $offset) => Carbon::today()->subDays($offset));
         $startDate = $days->first()->startOfDay();
 
-        $movementsByDay = StockMovement::query()
+        $movementsByDay = $user->stockMovements()
             ->where('created_at', '>=', $startDate)
             ->selectRaw('DATE(created_at) as move_date')
             ->selectRaw("SUM(CASE WHEN type = 'IN' THEN quantity ELSE 0 END) as total_in")

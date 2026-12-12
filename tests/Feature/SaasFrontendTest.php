@@ -18,17 +18,21 @@ class SaasFrontendTest extends TestCase
 
     public function test_categories_crud_and_deletion_protection(): void
     {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
         $this->post(route('categories.store'), ['name' => 'Hardware'])
             ->assertRedirect(route('categories.index'));
 
-        $category = Category::where('name', 'Hardware')->firstOrFail();
+        $category = Category::where('name', 'Hardware')->where('user_id', $user->id)->firstOrFail();
 
         $this->put(route('categories.update', $category), ['name' => 'IT Hardware'])
             ->assertRedirect(route('categories.index'));
 
-        $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'IT Hardware']);
+        $this->assertDatabaseHas('categories', ['id' => $category->id, 'user_id' => $user->id, 'name' => 'IT Hardware']);
 
         $product = Product::create([
+            'user_id' => $user->id,
             'name' => 'Router',
             'sku' => 'RTR-01',
             'category_id' => $category->id,
@@ -36,7 +40,6 @@ class SaasFrontendTest extends TestCase
             'min_stock' => 3,
         ]);
 
-        // Category with products cannot be deleted
         $this->from(route('categories.index'))
             ->delete(route('categories.destroy', $category))
             ->assertRedirect(route('categories.index'))
@@ -52,8 +55,12 @@ class SaasFrontendTest extends TestCase
 
     public function test_global_stock_movements_and_notifications(): void
     {
-        $category = Category::create(['name' => 'Peripherals']);
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $category = Category::create(['user_id' => $user->id, 'name' => 'Peripherals']);
         $product = Product::create([
+            'user_id' => $user->id,
             'name' => 'Mechanical Keyboard',
             'sku' => 'KB-01',
             'category_id' => $category->id,
@@ -70,19 +77,19 @@ class SaasFrontendTest extends TestCase
 
         $this->assertSame(10, $product->fresh()->quantity);
         $this->assertDatabaseHas('stock_movements', [
+            'user_id' => $user->id,
             'product_id' => $product->id,
             'type' => StockMovement::TYPE_ENTRY,
             'quantity' => 10,
         ]);
 
-        // Notification was created for movement
-        $this->assertTrue(SystemNotification::where('product_id', $product->id)->exists());
+        $this->assertTrue(SystemNotification::where('user_id', $user->id)->where('product_id', $product->id)->exists());
 
         $this->get(route('movements.index', ['type' => 'IN', 'search' => 'KB-01']))
             ->assertOk()
             ->assertSee('Mechanical Keyboard');
 
-        $notification = SystemNotification::firstOrFail();
+        $notification = SystemNotification::where('user_id', $user->id)->firstOrFail();
         $this->post(route('notifications.read', $notification))
             ->assertRedirect();
 
@@ -94,8 +101,12 @@ class SaasFrontendTest extends TestCase
 
     public function test_reports_settings_subscription_and_product_search(): void
     {
-        $category = Category::create(['name' => 'Cables']);
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $category = Category::create(['user_id' => $user->id, 'name' => 'Cables']);
         Product::create([
+            'user_id' => $user->id,
             'name' => 'USB-C Cable',
             'sku' => 'USB-C-01',
             'category_id' => $category->id,
@@ -126,6 +137,7 @@ class SaasFrontendTest extends TestCase
 
         $user = User::where('email', 'jane@example.com')->firstOrFail();
         $this->assertAuthenticatedAs($user);
+        $this->assertSame(User::ROLE_USER, $user->role);
 
         $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
 

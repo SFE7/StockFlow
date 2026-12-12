@@ -11,6 +11,9 @@ class NotificationController extends Controller
 {
     public function markAsRead(Request $request, SystemNotification $notification): RedirectResponse|JsonResponse
     {
+        $user = $request->user();
+        abort_unless((int) $notification->user_id === (int) $user->id, 404);
+
         if ($notification->read_at === null) {
             $notification->update(['read_at' => now()]);
         }
@@ -18,7 +21,7 @@ class NotificationController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'ok' => true,
-                'unread_count' => SystemNotification::whereNull('read_at')->count(),
+                'unread_count' => $user->systemNotifications()->whereNull('read_at')->count(),
             ]);
         }
 
@@ -27,7 +30,7 @@ class NotificationController extends Controller
 
     public function markAllAsRead(Request $request): RedirectResponse|JsonResponse
     {
-        SystemNotification::whereNull('read_at')->update(['read_at' => now()]);
+        $request->user()->systemNotifications()->whereNull('read_at')->update(['read_at' => now()]);
 
         if ($request->expectsJson()) {
             return response()->json([

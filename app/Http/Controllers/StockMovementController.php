@@ -8,6 +8,7 @@ use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -19,18 +20,23 @@ class StockMovementController extends Controller
 
     public function all(Request $request): View
     {
+        $user = $request->user();
+
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'type' => ['nullable', 'in:IN,OUT'],
             'date' => ['nullable', 'date'],
         ]);
 
-        $movements = StockMovement::query()
+        $movements = $user->stockMovements()
             ->with(['product.category', 'user'])
-            ->when($validated['search'] ?? null, function ($query, $search) {
-                $query->whereHas('product', function ($query) use ($search) {
-                    $query->where('name', 'like', "%{$search}%")
-                        ->orWhere('sku', 'like', "%{$search}%");
+            ->when($validated['search'] ?? null, function ($query, $search) use ($user) {
+                $query->whereHas('product', function ($query) use ($search, $user) {
+                    $query->where('user_id', $user->id)
+                        ->where(function ($query) use ($search) {
+                            $query->where('name', 'like', "%{$search}%")
+                                ->orWhere('sku', 'like', "%{$search}%");
+                        });
                 });
             })
             ->when($validated['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
@@ -39,21 +45,27 @@ class StockMovementController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        $products = Product::query()->orderBy('name')->get(['id', 'name', 'sku', 'quantity']);
+        $products = $user->products()->orderBy('name')->get(['id', 'name', 'sku', 'quantity']);
 
         return view('movements.index', compact('movements', 'products'));
     }
 
     public function storeGlobal(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
         $validated = $request->validate([
-            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'product_id' => [
+                'required',
+                'integer',
+                Rule::exists('products', 'id')->where(fn ($query) => $query->where('user_id', $user->id)),
+            ],
             'type' => ['required', 'in:entry,exit'],
             'quantity' => ['required', 'integer', 'min:1', 'max:2147483647'],
             'description' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $product = Product::findOrFail($validated['product_id']);
+        $product = $user->products()->findOrFail($validated['product_id']);
         $this->executeMovement($request, $product, $validated);
 
         return redirect()
@@ -61,9 +73,12 @@ class StockMovementController extends Controller
             ->with('success', "Stock movement recorded for {$product->name}.");
     }
 
-    public function index(Product $product): View
+    public function index(Request $request, Product $product): View
     {
+        abort_unless($request->user()->can('view', $product), 404);
+
         $movements = $product->stockMovements()
+            ->where('user_id', $request->user()->id)
             ->with('user')
             ->latest()
             ->paginate(20);
@@ -73,6 +88,8 @@ class StockMovementController extends Controller
 
     public function store(Request $request, Product $product): RedirectResponse
     {
+        abort_unless($request->user()->can('update', $product), 404);
+
         $validated = $request->validate([
             'type' => ['required', 'in:entry,exit'],
             'quantity' => ['required', 'integer', 'min:1', 'max:2147483647'],
@@ -88,8 +105,10 @@ class StockMovementController extends Controller
 
     private function executeMovement(Request $request, Product $product, array $validated): void
     {
-        [$movement, $updatedProduct] = DB::transaction(function () use ($request, $product, $validated) {
-            $lockedProduct = Product::query()->lockForUpdate()->findOrFail($product->id);
+        $user = $request->user();
+
+        [$movement, $updatedProduct] = DB::transaction(function () use ($user, $product, $validated) {
+            $lockedProduct = $user->products()->lockForUpdate()->findOrFail($product->id);
             $quantityBefore = $lockedProduct->quantity;
             $quantity = (int) $validated['quantity'];
 
@@ -117,7 +136,7 @@ class StockMovementController extends Controller
             $lockedProduct->save();
 
             $movement = $lockedProduct->stockMovements()->create([
-                'user_id' => $request->user()?->id,
+                'user_id' => $user->id,
                 'type' => $movementType,
                 'quantity' => $quantity,
                 'quantity_before' => $quantityBefore,
