@@ -60,7 +60,7 @@
                     onclick="window.toggleStockFlowTheme()"
                     aria-label="{{ __('app.theme.to_light') }}"
                     title="{{ __('app.theme.to_light') }}"
-                    class="sf-btn-quiet flex h-9 w-9 shrink-0 items-center justify-center rounded-full cursor-pointer"
+                    class="sf-nav-pill flex h-9 w-9 shrink-0 items-center justify-center rounded-full cursor-pointer"
                 >
                     <i data-lucide="moon" class="h-4 w-4 dark:hidden"></i>
                     <i data-lucide="sun" class="hidden h-4 w-4 dark:block"></i>
@@ -71,7 +71,7 @@
                         {{ __('app.nav.go_to_dashboard') }}
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="sf-btn-quiet rounded-full px-4 py-2 text-xs font-semibold sm:px-5 sm:text-sm">
+                    <a href="{{ route('login') }}" class="sf-nav-pill rounded-full px-4 py-2 text-xs font-semibold sm:px-5 sm:text-sm">
                         {{ __('app.nav.login') }}
                     </a>
                     <a href="{{ route('register') }}" class="sf-btn-glow rounded-full px-4 py-2 text-xs font-semibold sm:px-5 sm:text-sm">

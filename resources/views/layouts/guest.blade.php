@@ -35,22 +35,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="sf-landing min-h-screen overflow-x-hidden antialiased">
-    {{-- Top-end language + theme controls (visible on desktop & mobile) --}}
-    <div class="fixed end-4 top-4 z-40 flex items-center gap-2 sm:end-6 sm:top-6">
-        <x-lang-switcher variant="landing" />
-        <button
-            type="button"
-            data-theme-toggle-btn
-            onclick="window.toggleStockFlowTheme()"
-            aria-label="{{ __('app.theme.to_light') }}"
-            title="{{ __('app.theme.to_light') }}"
-            class="sf-btn-quiet flex h-9 w-9 items-center justify-center rounded-full shadow-xs backdrop-blur-md cursor-pointer"
-        >
-            <i data-lucide="moon" class="h-4 w-4 dark:hidden"></i>
-            <i data-lucide="sun" class="hidden h-4 w-4 dark:block"></i>
-        </button>
-    </div>
-
     <div class="relative grid min-h-screen lg:grid-cols-2">
         {{-- Mobile-only faint beam background behind form --}}
         <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden lg:hidden" aria-hidden="true">
@@ -58,11 +42,28 @@
         </div>
 
         {{-- Form Column (~480px wide) --}}
-        <main class="relative z-10 flex min-h-screen flex-col justify-center px-6 py-12 sm:px-10 lg:px-14">
+        <main class="relative z-10 flex min-h-screen flex-col justify-center px-6 py-10 sm:px-10 lg:px-14">
             <div class="mx-auto w-full max-w-[480px]">
-                <a href="{{ route('landing') }}" class="inline-flex items-center transition hover:opacity-90">
-                    <x-logo :size="36" text-class="text-lg font-semibold tracking-tight text-[#0F172A] dark:text-white" />
-                </a>
+                <div class="flex items-center justify-between gap-3">
+                    <a href="{{ route('landing') }}" class="inline-flex items-center transition hover:opacity-90">
+                        <x-logo :size="36" text-class="text-lg font-semibold tracking-tight text-[#0F172A] dark:text-white" />
+                    </a>
+
+                    <div class="flex items-center gap-2">
+                        <x-lang-switcher variant="landing" />
+                        <button
+                            type="button"
+                            data-theme-toggle-btn
+                            onclick="window.toggleStockFlowTheme()"
+                            aria-label="{{ __('app.theme.to_light') }}"
+                            title="{{ __('app.theme.to_light') }}"
+                            class="sf-nav-pill flex h-9 w-9 items-center justify-center rounded-full cursor-pointer"
+                        >
+                            <i data-lucide="moon" class="h-4 w-4 dark:hidden"></i>
+                            <i data-lucide="sun" class="hidden h-4 w-4 dark:block"></i>
+                        </button>
+                    </div>
+                </div>
 
                 @if (session('success'))
                     <div class="mt-6 flex items-center gap-2.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300" role="status">
